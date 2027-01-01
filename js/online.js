@@ -1,0 +1,62 @@
+// Tiempos: siempre en este dispositivo; en la web propia, además, ranking mundial (js/nube.js); con sesión en claude.ai, progreso propio en la nube (te sigue a otro móvil u ordenador) y clasificación compartida.
+import { laCiudad, CIUDADES } from './ciudades.js';
+import { escribe, interpreta } from './retos.js';
+const CL = 'pique-gt:madrid:4', PERFIL = ['apodo', 'coche', 'amb', 'asist', 'circ', 'cam'];
+const lee = () => { try { const o = JSON.parse(localStorage.getItem(CL)); if (o) { for (const k of ['mejor6', 'mejorSev4', 'mejor5', 'mejorSev3']) delete o[k]; /* con las físicas nuevas, los tiempos de antes no valen */ return o; } for (const k of ['pique-gt:madrid:3', 'pique-gt:madrid:2', 'pique-gt:madrid:1', 'pique-gt:madrid', 'pique-gt']) { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && v.apodo) return { apodo: v.apodo }; } return {}; } catch { return {}; } };
+const graba = o => { try { localStorage.setItem(CL, JSON.stringify(o)); } catch { /* modo privado: solo dura la visita */ } };
+const vale = v => v && Number.isFinite(v.t) && v.t > 45 && v.t < 900 && Array.isArray(v.sec) && Array.isArray(v.g) && v.g.every(Number.isFinite);
+export class Marcas {
+  constructor(q) { this.d = lee(); this.nueva = !Object.keys(this.d).length; this.top = []; this.estado = 'cargando'; this.pon(q || this.d.circ); this.conecta(); }
+  pon(id) { const K = this.K = laCiudad(id); this.d[K.mejor] ||= {}; }
+  cambia(id) { this.pon(id); this.top = []; if (this.db) this.escucha(); this.avisa(); } // al cambiar de circuito, su clasificación
+  get apodo() { return this.d.apodo || ''; } set apodo(v) { this.d.apodo = v; this.d.auto = false; graba(this.d); this.perfil(); }
+  ajuste(k, v) { if (v !== undefined && this.d[k] !== v) { this.d[k] = v; graba(this.d); if (PERFIL.includes(k)) this.perfil(); } return this.d[k]; }
+  get mejor() { const m = Object.values(this.d[this.K.mejor]).filter(Boolean); return m.length ? m.reduce((a, b) => b.t < a.t ? b : a) : null; }
+  deCoche(c) { return this.d[this.K.mejor][c] || null; }
+  // ---- amigos: cada uno con su mejor vuelta en cada circuito, guardada aquí (y en la ficha privada de quien juega). Llegan pegando su reto o marcándolos en la clasificación
+  get yo() { return this.d.yo ||= Array.from({ length: 8 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.random() * 32 | 0]).join(''); }
+  // quien no ha puesto apodo también cuenta: sale como Piloto y un número hasta que se ponga uno
+  nombre() { if (!this.apodo) { this.d.auto = true; this.d.apodo = 'Piloto ' + (1000 + Math.random() * 9000 | 0); graba(this.d); this.perfil(); } return this.d.apodo; }
+  get amigos() { return this.d.amigos ||= {}; }
+  reto() { const v = this.mejor; return v ? { txt: escribe({ circ: this.K.id, serie: this.K.mejor, id: this.yo, apodo: this.nombre(), v }), t: v.t } : null; }
+  recibe(txt) {
+    const o = interpreta(txt); if (!o) return { mal: 'Ahí no hay un reto entero. Copia el mensaje completo de tu amigo y pégalo otra vez.' }; const K = CIUDADES[o.circ]; if (!K) return { mal: 'Ese reto es de un circuito que este juego no tiene.' }; if (K.mejor !== o.serie) return { mal: 'Ese reto es de una versión anterior del circuito. Pídele a tu amigo que te mande otro.' }; if (o.id === this.yo) return { mal: 'Ese reto es tuyo. Mándaselo a un amigo.' };
+    const A = this.amigos[o.id] ||= { v: {} }, a = A.v[o.circ], mejora = !a || o.v.t < a.t; if (!a && Object.keys(this.amigos).length > 60) { delete this.amigos[o.id]; return { mal: 'Has llegado a 60 amigos. Quita alguno para añadir otro.' }; } A.apodo = o.apodo; if (mejora) A.v[o.circ] = { coche: o.v.coche, t: o.v.t, reto: escribe({ circ: o.circ, serie: o.serie, id: o.id, apodo: o.apodo, v: o.v }), serie: o.serie }; graba(this.d); this.amigoNube(o.id); this.avisa(); return { id: o.id, apodo: o.apodo, circ: K, t: A.v[o.circ].t, mejora };
+  }
+  olvida(id) { delete this.amigos[id]; if (id.startsWith('u_') && this.d.sigo) delete this.d.sigo[id]; graba(this.d); this.caja('amigo-' + id)?.delete().catch(() => 0); this.avisa(); }
+  // los de la clasificación se guardan solo por su identificador: su tiempo se lee siempre al día
+  sigue(id, si) { const S = this.d.sigo ||= {}; if (si) S[id] = 1; else delete S[id]; graba(this.d); this.perfil(); this.avisa(); }
+  listaAmigos() { const L = Object.entries(this.amigos).map(([id, a]) => { const v = a.v[this.K.id]; return { id: '#' + id, apodo: String(a.apodo || 'Alguien').slice(0, 14), ...(v && v.serie === this.K.mejor ? { t: v.t, coche: v.coche } : {}) }; }); for (const x of this.top) if (this.d.sigo?.[x.id] && x.id !== this.id) L.push({ id: '@' + x.id, apodo: String(x.apodo || 'Alguien').slice(0, 14), t: x.t, coche: x.coche }); return L.sort((a, b) => (a.t ?? 1e9) - (b.t ?? 1e9)); }
+  deAmigo(id) { const a = this.amigos[id], v = a?.v[this.K.id], o = v && interpreta(v.reto); return o ? { ...o.v, nombre: String(a.apodo || 'Alguien').slice(0, 14) } : null; }
+  async amigoNube(id) { const a = this.amigos[id]; try { await this.caja('amigo-' + id)?.set({ amigo: id, apodo: a.apodo, v: a.v }); } catch { /* se queda en este dispositivo */ } }
+  // puesto propio en la clasificación compartida y a quién se tiene justo delante
+  puesto() { const m = this.mejor; if (this.estado !== 'online' || !m) return null; const O = this.top.filter(x => x.id !== this.id), d = O.filter(x => x.t < m.t); return { n: d.length + 1, de: O.length + 1, dentro: this.top.some(x => x.id === this.id), delante: d[d.length - 1] || null, lleno: this.top.length >= 100 }; }
+  guarda(v) { const a = this.d[this.K.mejor][v.coche]; const rec = !this.mejor || v.t < this.mejor.t; if (!a || v.t < a.t) { this.d[this.K.mejor][v.coche] = v; graba(this.d); this.nube(this.K.mejor, v); } this.d.vueltas = (this.d.vueltas || 0) + 1; graba(this.d); this.perfil(); if (rec) this.sube(v); return rec; }
+  async conecta() {
+    try { const u = window.claude && window.claude.use; if (!u) return await this.mundial(); const [db, us] = await Promise.all([u('db'), u('user')]); if (!db) { this.estado = 'local'; return this.avisa(); } this.db = db; this.id = us ? await us.id() : null; this.puede = us ? await us.can('data.write') : null; this.escucha(); this.recupera();
+    } catch { this.estado = 'local'; this.avisa(); }
+  }
+  // en la web propia: la clasificación es la mundial. El pase (anónimo) solo se pide al guardar la primera vuelta
+  async mundial() { const w = await import('./nube.js'); if (!w.hay) { this.estado = 'local'; return this.avisa(); } this.web = true; this.db = w.db; this.entra = w.entra; this.id = w.quien(); this.puede = null; this.escucha(); if (this.id) this.recupera(); }
+  escucha() {
+    this.deja?.(); this.estado = 'cargando'; const K = this.K, t = setTimeout(() => { if (this.estado === 'cargando' && this.K === K) { this.estado = 'local'; this.avisa(); } }, 10000);
+    this.deja = this.db.collection(K.ranking).orderBy('t').limit(100).onSnapshot(s => { if (this.K !== K) return; clearTimeout(t); this.estado = 'online'; this.top = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => typeof x.t === 'number' && x.t > 45 && x.t < 900); this.avisa(); const m = this.mejor, yo = this.top.find(x => x.id === this.id); if (!s.metadata?.fromCache && m && !this.puesta && (!yo || m.t < yo.t - .0005)) this.sube(m); }, () => { if (this.K !== K) return; clearTimeout(t); this.estado = 'local'; this.avisa(); });
+  }
+  avisa() { this.alCambiar && this.alCambiar(); }
+  async sube(v) { if (!this.db || this.puede === false || this.fallos > 4) return; if (!this.id && this.entra && !this.puesta) { this.puesta = true; try { this.id = await this.entra(); this.recupera(); } catch { this.fallos = (this.fallos || 0) + 1; } this.puesta = false; if (this.cola) { v = this.cola; this.cola = null; } } if (!this.id) return; if (this.puesta) { this.cola = v; return; } this.puesta = true; const K = this.K; try { await this.db.doc(K.fantasmas + '/' + this.id).set({ coche: v.coche, t: v.t, sec: v.sec, g: v.g }); await this.db.doc(K.ranking + '/' + this.id).set({ apodo: this.nombre().slice(0, 14), coche: v.coche, t: v.t, sec: v.sec, dia: new Date().toISOString().slice(0, 10) }); this.fallos = 0; } catch { if (this.web) this.fallos = (this.fallos || 0) + 1; /* sin cobertura: se reintenta solo */ else this.puede = false; this.avisa(); } this.puesta = false; if (this.cola) { const c = this.cola; this.cola = null; if (this.K === K) this.sube(c); } }
+  async fantasma(id) { try { const s = await this.db.doc(this.K.fantasmas + '/' + id).get(); if (!s.exists) return null; const f = s.data(); return Array.isArray(f.g) && f.g.length > 300 && f.g.every(Number.isFinite) ? f : null; } catch { return null; } }
+  // ---- progreso propio: data/users/<yo>/ solo lo ve cada cual
+  caja(n) { return this.db && this.id && !this.sinNube ? this.db.doc(`data/users/${this.id}/${n}`) : null; }
+  async nube(clave, v) { const c = this.caja(`${clave}-${v.coche}`); if (!c) return; try { await c.set({ clave, coche: v.coche, t: v.t, sec: v.sec, g: v.g }); } catch { this.sinNube = true; } }
+  // cómo de fluido va el juego en este aparato (nada personal): sirve para encontrar los tirones
+  async fluidez(n, o) { if (this.web) return; /* en la web de todos no se apunta nada de nadie */ try { await this.caja('fps-' + n + '-' + (this.nf = ((this.nf || 0) % 4) + 1))?.set(o); } catch { /* no pasa nada */ } }
+  perfil() { clearTimeout(this.tp); this.tp = setTimeout(async () => { const c = this.leida && this.caja('perfil'); if (!c) return; const o = { vueltas: this.d.vueltas || 0 }; for (const k of PERFIL) if (this.d[k] !== undefined) o[k] = this.d[k]; o.yo = this.yo; o.sigo = Object.keys(this.d.sigo || {}).slice(0, 60); const j = JSON.stringify(o); if (j === this.ultimo) return; try { await c.set(o); this.ultimo = j; } catch { this.sinNube = true; } }, 1500); }
+  async recupera() { // junta lo de la nube con lo de este dispositivo y se queda con lo mejor de cada sitio
+    if (!this.id) return; try {
+      const s = await this.db.collection(`data/users/${this.id}`).get(), D = s.docs.map(d => ({ id: d.id, ...d.data() })), claves = new Set(Object.values(CIUDADES).map(c => c.mejor)), visto = {};
+      for (const x of D) if (claves.has(x.clave) && vale(x)) { visto[x.clave + x.coche] = x.t; const a = (this.d[x.clave] ||= {})[x.coche]; if (!a || x.t < a.t) this.d[x.clave][x.coche] = { coche: x.coche, t: x.t, sec: [...x.sec], g: [...x.g] }; }
+      const p = D.find(x => x.id === 'perfil'); if (p) { this.d.vueltas = Math.max(this.d.vueltas || 0, p.vueltas | 0); if (!this.d.apodo && typeof p.apodo === 'string') this.d.apodo = p.apodo.slice(0, 14); if (typeof p.yo === 'string' && /^[a-z0-9]{4,12}$/.test(p.yo)) this.d.yo = p.yo; if (Array.isArray(p.sigo)) for (const i of p.sigo) if (typeof i === 'string') (this.d.sigo ||= {})[i] = 1; }
+      for (const x of D) if (typeof x.amigo === 'string' && /^[a-z0-9]{4,12}$/.test(x.amigo) && x.v && typeof x.v === 'object') { const A = this.amigos[x.amigo] ||= { apodo: String(x.apodo || 'Alguien').slice(0, 14), v: {} }; for (const [c, v] of Object.entries(x.v)) if (CIUDADES[c] && v && typeof v.reto === 'string' && Number.isFinite(v.t) && (!A.v[c] || v.t < A.v[c].t)) A.v[c] = { ...v }; } graba(this.d); if (!s.metadata?.fromCache) { this.leida = true; for (const k of claves) for (const v of Object.values(this.d[k] || {})) if (v && !(visto[k + v.coche] <= v.t)) await this.nube(k, v); this.perfil(); } this.avisa();
+    } catch { this.sinNube = true; }
+  }
+}

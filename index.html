@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pique GT</title>
+<meta name="description" content="Contrarreloj por las calles de Madrid y Sevilla. Haz tu tiempo y entra en el ranking mundial.">
+<meta property="og:title" content="Pique GT">
+<meta property="og:description" content="Contrarreloj por Madrid y Sevilla. ¿Cuánto tardas tú?">
+<meta property="og:image" content="https://pique-gt.github.io/data/peli_madrid.jpg">
+<meta property="og:url" content="https://pique-gt.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,700;0,900;1,900&display=swap">
+<link rel="stylesheet" href="css/juego.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="marco">
+<canvas id="lienzo" aria-label="Escena 3D del juego"></canvas>
+<div id="tactil" aria-hidden="true" hidden>
+  <i class="bt" data-m="iz"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></i>
+  <i class="bt" data-m="de"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></i>
+  <i class="bt" data-m="mano"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.2"/><path d="M4.6 5.6a9.8 9.8 0 0 0 0 12.8M19.4 5.6a9.8 9.8 0 0 1 0 12.8M10.6 15V9h1.9a1.7 1.7 0 0 1 0 3.4h-1.9"/></svg></i>
+  <i class="bt" data-m="fr"><b>Freno</b></i>
+  <i class="bt" data-m="gas"><svg viewBox="0 0 24 24"><path d="m6 13.5 6-6 6 6M6 19l6-6 6 6"/></svg><b>Gas</b></i>
+</div>
+
+<section id="carga">
+  <video id="peli" muted autoplay loop playsinline webkit-playsinline disablepictureinpicture preload="auto" aria-hidden="true" tabindex="-1"></video>
+  <h1>Pique <b>GT</b></h1>
+  <p id="oir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>Toca para oír los motores</p>
+  <p id="cargaTxt">Arrancando</p>
+  <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Carga"><i></i></div>
+</section>
+
+<section id="menu" hidden>
+  <header><h1>Pique <b>GT</b></h1><p id="lema"></p></header>
+  <div class="ficha">
+    <button class="flecha" id="ant" aria-label="Coche anterior"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+    <div class="nombre"><h2 id="coNom"></h2><p id="coMot"></p><p id="coIns"></p><p id="coCar"></p></div>
+    <button class="flecha" id="sig" aria-label="Coche siguiente"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+  </div>
+  <div class="hoja">
+    <div class="grupo" id="circ" role="group" aria-label="Circuito"></div>
+    <div class="grupo" id="amb" role="group" aria-label="Hora"></div>
+    <label class="campo"><span>Rival</span><select id="rival"></select></label>
+    <div class="campo mejor"><span>Tu mejor</span><strong id="miMejor"></strong></div>
+    <p id="limite" hidden>Tu móvil limita el juego a 30 FPS. Suele ser el modo de bajo consumo: quítalo en Ajustes, Batería.</p>
+    <button id="correr" class="principal">Correr</button>
+    <div class="pie"><button id="verTop">Tiempos</button><button id="verAmi">Amigos</button><button id="verAyuda">Ajustes</button></div>
+  </div>
+</section>
+
+<section id="hud" hidden>
+  <div class="arriba">
+    <div class="tiempo"><strong id="t">0:00.000</strong><div id="sect"><i></i><i></i><i></i></div><div id="aviso" role="status"></div></div>
+    <div id="delta" hidden></div>
+    <div class="botones"><button id="bCam" aria-label="Cambiar cámara"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button id="bRe" aria-label="Volver a empezar"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg></button><button id="bPau" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+  </div>
+  <div id="luces" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+  <div class="abajo">
+    <div class="izq"><div class="mp"><canvas id="mapa" width="260" height="260" aria-hidden="true"></canvas><i id="pFa" hidden></i><i id="pYo"></i></div><div class="placa" id="calle"></div></div>
+    <div class="cuadro"><div id="rev"><i></i></div><div class="vel"><b id="marcha">1</b><strong id="kmh">0</strong><span>km/h</span></div></div>
+  </div>
+  <div id="tumba" role="status" hidden><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="2.2"/><path d="M18.6 11v2"/></svg><span>Pon el móvil tumbado</span></div>
+</section>
+
+<section id="fin" class="panel" hidden>
+  <div class="caja"><p id="finTit"></p><strong id="finT"></strong><p id="finDif"></p><ol id="finSec"></ol><p id="finMed"></p><p id="finPue" hidden></p>
+    <label id="finApo" hidden><span>Pon tu apodo para salir en la clasificación</span><input id="apodo" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Tu apodo"></label>
+    <button id="otra" class="principal">Otra vuelta</button><div class="pie"><button id="finMenu">Cambiar coche</button><button id="finTop">Tiempos</button><button id="finRet">Retar amigo</button></div></div>
+</section>
+
+<section id="pausa" class="panel" hidden><div class="caja"><h2>Pausa</h2><button id="sigue" class="principal">Seguir</button><button id="paRe">Volver a empezar</button><button id="paSon">Quitar sonido</button><button id="paMenu">Salir al menú</button></div></section>
+
+<section id="top" class="panel" hidden><div class="caja"><h2 id="topTit">Tiempos</h2><p id="topEst"></p><ol id="topLis" class="marcas"></ol><button data-cierra>Cerrar</button></div></section>
+
+<section id="amigos" class="panel" hidden><div class="caja"><h2 id="amiTit">Amigos</h2>
+  <p id="amiEst" role="status"></p>
+  <ol id="amiLis" class="marcas"></ol><p id="amiNo">Todavía no tienes amigos aquí. Manda tu reto a alguien, o pega el suyo.</p>
+  <h3>Reta a un amigo</h3><p id="amiYo"></p><button id="amiMio" class="principal">Mandar mi tiempo</button>
+  <div id="amiCod" hidden><textarea id="amiVer" rows="3" readonly aria-label="Tu reto"></textarea><button id="amiCop">Copiar otra vez</button></div>
+  <h3>¿Te han retado?</h3><textarea id="amiTxt" rows="2" placeholder="Pega aquí el mensaje de tu amigo" aria-label="Mensaje de tu amigo" autocomplete="off" spellcheck="false"></textarea><button id="amiVe">Añadir</button>
+  <button data-cierra>Cerrar</button></div></section>
+
+<div id="fps" hidden></div>
+
+<section id="ayuda" class="panel" hidden><div class="caja"><h2>Controles</h2>
+  <div class="ayus"><span id="lAyu">Ayudas</span><div class="grupo" id="ayu" role="group" aria-labelledby="lAyu"><button data-v="2">Completa</button><button data-v="1">Acelerador</button><button data-v="0">Ninguna</button></div><p id="ayuTx" aria-live="polite"></p></div>
+  <dl><dt>Teclado</dt><dd>Flechas o WASD. Espacio, freno de mano. R, repetir. C, cámara. P, pausa. M, sonido.</dd><dt>Móvil</dt><dd>Se juega tumbado. A la izquierda giras; a la derecha tienes el gas, el freno y el freno de mano. Con la ayuda Acelerador no hay botón de gas. No hace falta acertar en el botón: vale con tocar cerca.</dd><dt>Freno de mano</dt><dd>Bloquea las ruedas de atrás: gira el volante, dale un toque y el coche se cruza solo hacia dentro de la curva. Al soltarlo se endereza.</dd><dt>Mando</dt><dd>Stick y gatillos. Botón superior, repetir.</dd></dl>
+  <label class="campo"><span>Dirección</span><b id="sensV">100 %</b><input id="sens" type="range" min="60" max="150" step="10" value="100" aria-label="Sensibilidad de la dirección"></label>
+  <p class="nota">Más alto, gira antes y con más fuerza. Más bajo, más suave. Lo normal es 100 %.</p>
+  <label class="campo"><span>Calidad</span><select id="cal"></select></label>
+  <label class="campo"><span>Fluidez</span><select id="fpsq"></select></label>
+  <label class="campo"><span>Contador</span><select id="verFps"><option value="0">Oculto</option><option value="1">Ver FPS en pantalla</option></select></label>
+  <label class="campo"><span>Apodo</span><input id="apodo2" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Tu apodo"></label>
+  <h2>Créditos</h2><p>Calles, edificios y arbolado: © colaboradores de OpenStreetMap (ODbL) y Overture Maps Foundation. Relieve: Terrain Tiles (Mapzen, AWS Open Data). Coches y marcas de parodia, sin relación con ningún fabricante.</p>
+  <button data-cierra>Cerrar</button></div></section>
+
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
