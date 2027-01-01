@@ -1,9 +1,9 @@
 // Sonido 100 % sintetizado a partir de medidas de los coches reales (js/motores.js). Cada motor se construye sumando sus armónicos
 // de media vuelta con el nivel que tienen en la realidad, más el soplido del escape, y se guarda en bucles por régimen (con gas / reteniendo).
-import { HUELLA, FRE } from './motores.js?v=020ae20a';
+import { HUELLA, FRE, ARRANQUE } from './motores.js?v=25627813';
 const REG = [.20, .32, .44, .56, .68, .80, .92, 1.0], FR = 44100, LF = FRE.map(Math.log2);
 // silbido de los engranajes rectos del cambio: Hz por m/s, armónicos y nivel con gas y sin él
-const ENG = { v8: [21, [1, 2.02], .012, .010], boxer6: [15.6, [1, 2, 3], .050, .062], v6t: [34, [1, 1.5], .006, .020] };
+const ENG = { v8: [21, [1, 2.02], .024, .018], boxer6: [15.6, [1, 2, 3], .050, .062], v6t: [34, [1, 1.5], .006, .020] };
 const curva = (t, f) => { const x = Math.min(LF[t.length - 1], Math.max(LF[0], Math.log2(f))); let i = 0; while (i < t.length - 2 && x > LF[i + 1]) i++; return t[i] + (t[i + 1] - t[i]) * (x - LF[i]) / (LF[i + 1] - LF[i]); };
 export function bucle(tipo, rpm, gas) { // número entero de ciclos de cuatro tiempos: el bucle no tiene costura
   const H = HUELLA[tipo], D = gas ? H.g : H.s, cic = Math.max(8, Math.round(rpm / 120 * .8)), n = Math.round(cic * 120 / rpm * FR), x = new Float32Array(n); let s = 4711 + (rpm | 0) * 2 + gas; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, dB = v => 10 ** (v / 20), w0 = 2 * Math.PI / n, base = rpm / 120;
@@ -14,23 +14,49 @@ export function bucle(tipo, rpm, gas) { // número entero de ciclos de cuatro ti
   const paso = FR / n, B = new Float32Array(n), M = 700; for (let j = 0; j < M; j++) { const f = 70 * (9500 / 70) ** ((j + rnd()) / M), ancho = f * Math.log(9500 / 70) / M, a = dB(curva(D.n, f) + curva(H.x, f) - 12) * Math.sqrt(2 * ancho / 2.8), w = w0 * Math.round(f / paso), c = 2 * Math.cos(w), fi = rnd() * 6.28; if (a < .0006) continue; let p = a * Math.sin(fi - w), q = a * Math.sin(fi - 2 * w); for (let i = 0; i < n; i++) { const y = c * p - q; B[i] += y; q = p; p = y; } }
   const ex = (tipo === 'v8' ? 8 : 6) * cic * w0; let e = 0; for (let i = 0; i < n; i++) { x[i] += B[i] * (1 + .5 * Math.sin(ex * i)); e += x[i] * x[i]; } e = Math.sqrt(e / n) || 1; for (let i = 0; i < n; i++) x[i] = Math.tanh(x[i] / e * .40) * .62; return x;
 }
+// Arranque de una pieza: motor de arranque, prende con un fogonazo, ralentí y un acelerón. Armónicos que siguen la curva de vueltas más soplido por bandas
+export function arranque(tipo) {
+  const A = ARRANQUE[tipo], n = A.dura * FR | 0, x = new Float32Array(n), dB = v => 10 ** (v / 20); let s = 90721; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const en = (T, t) => { let i = 0; while (i < T.length - 2 && t > T[i + 1][0]) i++; const a = T[i], b = T[i + 1]; return a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))); };
+  const P = 64, M = Math.ceil(n / P) + 1, R = Object.keys(A.o).map(Number), V = new Float32Array(M), ni = new Float32Array(M), G = new Float32Array(M); let w = 0, z = 0;
+  for (let i = 0; i < M; i++) { const t = i * P / FR; w += (rnd() - .5 - w) * .12; z += (rnd() - .5 - z) * .02; V[i] = en(A.v, t) * (1 + (w * .10 + z * .20) * (en(A.v, t) < 2600 ? 1 : .35)); G[i] = dB(en(A.f, t)) * (1 + w * .5); ni[i] = t < A.prende ? 0 : 1; }
+  const fa = new Float64Array(n); { let f = 0; for (let i = 0; i < n; i++) { const k = i / P | 0, u = i / P - k; f += (V[k] + (V[k + 1] - V[k]) * u) / 120 / FR; fa[i] = f; } }
+  const i0 = A.prende * FR | 0, N = A.o[R[0]].length, TS = new Float32Array(8192); for (let i = 0; i < 8192; i++) TS[i] = Math.sin(i / 8192 * 2 * Math.PI);
+  for (let h = 1; h <= 2 * N; h++) { const fi = rnd(), q = h <= N ? h : N - 7 + (h - N - 1) % 8, caída = h <= N ? 0 : -(h - N) * .22, L = new Float32Array(M); let j = 0; for (let i = 0; i < M; i++) { const v = V[i]; let k = 0; while (k < R.length - 2 && v > R[k + 1]) k++; const u = Math.min(1, Math.max(0, (v - R[k]) / (R[k + 1] - R[k]))), a = A.o[R[k]][q - 1], b = A.o[R[k + 1]][q - 1]; j += (rnd() - .5 - j) * .1; const fo = Math.max(0, 1 - Math.abs(i * P / FR - A.prende - .22) / .3), me = !A.medias ? 0 : h === 5 ? 26 * fo : h === 8 ? -4 * fo : h === 3 || h === 6 ? 8 * fo : 0; /* al prender, la nota va a medias entre cilindros */ L[i] = v * h / 120 > 9000 ? 0 : dB(a + (b - a) * u + caída + me) * (1 + j * (h === A.cil ? .6 : 1.6)) * ni[i]; }
+    for (let i = i0; i < n; i++) { const k = i / P | 0, u = (i % P) / P, p = fa[i] * h + fi; x[i] += TS[(p - Math.floor(p)) * 8192 | 0] * (L[k] + (L[k + 1] - L[k]) * u); } }
+  // soplido: ruido por bandas; antes de prender, el silbido del motor de arranque y las compresiones
+  for (let b = 0; b < FRE.length; b++) { const f = FRE[b], c = 2 * Math.PI * f / FR, al = Math.sin(c) / 4, a0 = 1 + al, B = al / a0, a1 = -2 * Math.cos(c) / a0, a2 = (1 - al) / a0, g0 = dB(A.m[b]) * 5 / Math.sqrt(f / 400), g1 = dB(A.n[b]) * 5.5 * Math.sqrt(f / 200); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < n; i++) { const e = rnd() * 2 - 1, y = B * (e - x2) - a1 * y1 - a2 * y2; x2 = x1; x1 = e; y2 = y1; y1 = y; const pr = i >= i0, t = i / FR; x[i] += y * (pr ? g1 * (f > 900 ? Math.sqrt(V[i / P | 0] / 1950) * 1.25 : 1) * (1 + .45 * Math.sin(fa[i] * A.cil * 2 * Math.PI)) * (t < A.prende + .6 ? 1.3 : .8) : g0 * (.45 + .55 * Math.max(0, Math.sin(t * 2 * Math.PI * 13)))); } }
+  for (let i = 0; i < i0; i++) { const t = i / FR, e = Math.min(1, t / .06) * .16; let y = 0; for (const [f, a] of A.tonos) y += Math.sin(t * 2 * Math.PI * f) * a; x[i] += e * y * (.7 + .3 * Math.sin(t * 2 * Math.PI * 13)); }
+  // cada tramo con la fuerza medida
+  { let e = 0; const c = 1 / (.05 * FR); const S = new Float32Array(n); for (let i = 0; i < n; i++) { e += (x[i] * x[i] - e) * c; S[i] = Math.sqrt(e); } const d = .025 * FR | 0; for (let i = 0; i < n; i++) { const k = i / P | 0; x[i] = Math.tanh(x[i] / (S[Math.min(n - 1, i + d)] + 1e-4) * G[k] * 2.1) * .95; } }
+  const fin = .9 * FR | 0; for (let i = 0; i < fin; i++) x[n - 1 - i] *= (i / fin) ** 1.3; for (let i = 0; i < 400; i++) x[i] *= i / 400; return x;
+}
 const CAJA = {}; // bucles ya hechos: se calculan en el menú, a ratos, para que salir a correr sea inmediato
 let TAL = null; const PED = {}, hay = f => REG.every(q => CAJA[f.sonido.tipo + q + 1] && CAJA[f.sonido.tipo + q + 0]);
 export function prepara(f) {
   const t = f.sonido.tipo; return PED[t] ||= (async () => {
     const L = REG.flatMap(q => [1, 0].map(g => [t + q + g, t, q * f.rpmMax, g]));
-    try { TAL ||= new Worker(new URL('./taller.js?v=020ae20a', import.meta.url), { type: 'module' }); await new Promise((ok, no) => { let n = L.length; const oye = e => { if (!e.data[0].startsWith(t)) return; CAJA[e.data[0]] = e.data[1]; if (!--n) { TAL.removeEventListener('message', oye); ok(); } }; TAL.addEventListener('message', oye); TAL.addEventListener('error', no); setTimeout(no, 25000); for (const l of L) TAL.postMessage(l); }); }
+    try { TAL ||= new Worker(new URL('./taller.js?v=25627813', import.meta.url), { type: 'module' }); await new Promise((ok, no) => { let n = L.length; const oye = e => { if (!e.data[0].startsWith(t)) return; CAJA[e.data[0]] = e.data[1]; if (!--n) { TAL.removeEventListener('message', oye); ok(); } }; TAL.addEventListener('message', oye); TAL.addEventListener('error', no); setTimeout(no, 25000); for (const l of L) TAL.postMessage(l); }); }
     catch { TAL = null; for (const [id, , rpm, g] of L) if (!CAJA[id]) { await new Promise(s => setTimeout(s, 40)); CAJA[id] = bucle(t, rpm, g); } }
   })();
 }
+const hazArranque = t => PED[t + 'arr'] ||= new Promise((ok, no) => { TAL ||= new Worker(new URL('./taller.js?v=25627813', import.meta.url), { type: 'module' }); const id = 'arr-' + t, oye = e => { if (e.data[0] !== id) return; TAL.removeEventListener('message', oye); ok(e.data[1]); }; TAL.addEventListener('message', oye); TAL.postMessage([id, 'arranque', t]); setTimeout(no, 25000); }).catch(() => arranque(t));
 // El público: dos bucles que fabrica el mismo hilo aparte, después de los motores
 let PUB = null; const publico = () => PUB ||= new Promise(ok => { if (!TAL) return ok(null); const o = {}, oye = e => { if (!e.data[0].startsWith('gente-')) return; o[e.data[0].slice(6)] = e.data[1]; if (o.rumor && o.grito) { TAL.removeEventListener('message', oye); ok(o); } }; TAL.addEventListener('message', oye); for (const t of ['rumor', 'grito']) TAL.postMessage(['gente-' + t, 'gente']); });
 // Multitud grabada (data/ovacion.mp3). Cada navegador añade su silencio a los mp3: se recortan los bordes y se funde el final con el principio. Si no llega, queda el público sintetizado
 let OVA = null; const ovacion = c => OVA ||= fetch('data/ovacion.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((si, no) => c.decodeAudioData(b, si, no))).then(B => { const h = B.sampleRate, m = h * .12 | 0, x = h * .35 | 0, n = B.length - 2 * m - x, S = c.createBuffer(2, n, h); for (let k = 0; k < 2; k++) { const e = B.getChannelData(Math.min(k, B.numberOfChannels - 1)), o = e.slice(m, m + n); for (let i = 0; i < x; i++) { const t = i / x * Math.PI / 2; o[i] = o[i] * Math.sin(t) + e[m + n + i] * Math.cos(t); } S.copyToChannel(o, k); } return S; });
 export class Audio {
   constructor() { this.v = 1; this.bu = []; this.eng = []; }
+  ctx() { if (this.c) return true; const C = window.AudioContext || window.webkitAudioContext; if (!C) return false; this.c = new C({ latencyHint: 'interactive' }); return true; }
+  // el coche arranca al elegirlo en el menú. El sonido se fabrica una vez, en el hilo aparte
+  async arranca(f) {
+    this.calla(); const t = f.sonido.tipo; if (!ARRANQUE[t] || !this.v || !this.ctx()) return; const c = this.c, yo = this.pide = {}; if (c.state !== 'running') c.resume().catch(() => 0);
+    const x = await hazArranque(t); if (this.pide !== yo || !this.v) return; const B = CAJA[t + 'arrb'] ||= (() => { const b = c.createBuffer(1, x.length, FR); b.copyToChannel(x, 0); return b; })();
+    const s = c.createBufferSource(), a = c.createGain(); s.buffer = B; a.gain.value = .6 * this.v; s.connect(a).connect(c.destination); s.start(); this.arr = { s, a }; s.onended = () => { a.disconnect(); if (this.arr?.s === s) this.arr = null; };
+  }
+  calla() { this.pide = null; const q = this.arr; if (!q) return; this.arr = null; q.a.gain.setTargetAtTime(0, this.c.currentTime, .05); q.s.stop(this.c.currentTime + .35); }
   async abre(ficha) {
-    if (!this.c) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.c = new C({ latencyHint: 'interactive' }); this.m = c.createGain(); this.m.gain.value = 0; const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; k.attack.value = .004; k.release.value = .16; this.m.connect(k).connect(c.destination); this.rev = c.createConvolver(); this.rev.buffer = this.calle(); const rg = this.rg = c.createGain(); rg.gain.value = .35; this.rev.connect(rg).connect(this.m); this.ruido = this.buf(c.sampleRate * 2, i => Math.random() * 2 - 1); this.fondos(); prepara(ficha).then(() => ovacion(c)).then(B => this.multitud(B, B), () => publico().then(o => { if (!o) return; const b = k => { const B = c.createBuffer(2, o[k][0].length, 32000); o[k].forEach((x, i) => B.copyToChannel(x, i)); return B; }; this.multitud(b('rumor'), b('grito')); })).catch(() => 0); }
+    if (!this.ctx()) return; if (!this.m) { const c = this.c; this.calla(); this.m = c.createGain(); this.m.gain.value = 0; const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; k.attack.value = .004; k.release.value = .16; this.m.connect(k).connect(c.destination); this.rev = c.createConvolver(); this.rev.buffer = this.calle(); const rg = this.rg = c.createGain(); rg.gain.value = .35; this.rev.connect(rg).connect(this.m); this.ruido = this.buf(c.sampleRate * 2, i => Math.random() * 2 - 1); this.fondos(); prepara(ficha).then(() => ovacion(c)).then(B => this.multitud(B, B), () => publico().then(o => { if (!o) return; const b = k => { const B = c.createBuffer(2, o[k][0].length, 32000); o[k].forEach((x, i) => B.copyToChannel(x, i)); return B; }; this.multitud(b('rumor'), b('grito')); })).catch(() => 0); }
     if (this.c.state === 'suspended') await this.c.resume(); this.motor(ficha);
   }
   // de lejos llega apagado (rumor) y al pasar por delante se abre (grito)

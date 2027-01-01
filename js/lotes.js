@@ -1,7 +1,7 @@
 // Lotes: la ciudad y el suelo llegan en cientos de mallas sueltas. Aquí se funden las que comparten material en un solo bloque y en cada cuadro se piden solo los trozos que se ven, juntando los que van seguidos.
 // El teléfono dibuja lo mismo pero recibe muchas menos órdenes, que es lo que le frenaba (medido en un iPhone: 60 con menos de 300 órdenes, 45 con 400).
 // Las mallas de partida siguen existiendo fuera de la escena como fichas: su `visible` y su `castShadow` mandan igual que antes.
-import { THREE, numeroFoco, conTabla, conNeon } from './base.js?v=020ae20a';
+import { THREE, numeroFoco, conTabla, conNeon } from './base.js?v=25627813';
 const FR = new THREE.Frustum(), M4 = new THREE.Matrix4(), v = new THREE.Vector3(), N3 = new THREE.Matrix3();
 const bruto = a => a.isInterleavedBufferAttribute ? [a.data.array, a.data.stride, a.offset] : [a.array, a.itemSize, 0];
 const firma = g => Object.keys(g.attributes).sort().map(k => { const a = g.attributes[k]; return k + a.itemSize + (k === 'position' || k === 'normal' ? '' : bruto(a)[0].constructor.name + (a.normalized ? 'n' : '')); }).join();

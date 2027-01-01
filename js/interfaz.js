@@ -1,9 +1,9 @@
 // Todo lo que no es 3D. Los nombres que vienen de otros jugadores se escriben siempre con textContent.
-import { COCHES } from './coches-datos.js?v=020ae20a';
-import { AMBIENTES } from './cielo.js?v=020ae20a';
-import { WEB } from './web.js?v=020ae20a';
-import { limpio } from './online.js?v=020ae20a';
-import { CIUDADES } from './ciudades.js?v=020ae20a';
+import { COCHES } from './coches-datos.js?v=25627813';
+import { AMBIENTES } from './cielo.js?v=25627813';
+import { WEB } from './web.js?v=25627813';
+import { limpio } from './online.js?v=25627813';
+import { CIUDADES } from './ciudades.js?v=25627813';
 const $ = s => document.querySelector(s), el = (t, txt, cls) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
 export const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s.toFixed(3).padStart(6, '0')}`; };
 // el nombre y, pegado a él, una foto del coche (tools/web/mini.mjs) y la skin con la que ha corrido. Cada coche tiene de momento la suya; cuando haya más, llegará con el tiempo
