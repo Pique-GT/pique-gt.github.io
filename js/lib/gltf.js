@@ -64,8 +64,8 @@ import {
 	VectorKeyframeTrack,
 	SRGBColorSpace,
 	InstancedBufferAttribute
-} from './three.js?v=f923162a';
-import { toTrianglesDrawMode } from './geometria.js?v=f923162a';
+} from './three.js?v=5cad6d89';
+import { toTrianglesDrawMode } from './geometria.js?v=5cad6d89';
 
 class GLTFLoader extends Loader {
 
