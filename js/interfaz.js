@@ -6,8 +6,8 @@ import { limpio } from './online.js';
 import { CIUDADES } from './ciudades.js';
 const $ = s => document.querySelector(s), el = (t, txt, cls) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
 export const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s.toFixed(3).padStart(6, '0')}`; };
-// el nombre y, pegado a él, con qué coche y qué skin ha corrido. Cada coche tiene de momento la suya; cuando haya más, llegará con el tiempo
-const quien = (n, c, s) => { const q = el('span', n + ' ', 'quien'), C = COCHES[c]; if (C) { const m = el('small', C.corto); m.append(el('i', s || C.skin)); q.append(m); } return q; };
+// el nombre y, pegado a él, una foto del coche (tools/web/mini.mjs) y la skin con la que ha corrido. Cada coche tiene de momento la suya; cuando haya más, llegará con el tiempo
+const quien = (n, c, s) => { const q = el('span', n + ' ', 'quien'), C = COCHES[c]; if (C) { const m = el('small'), f = el('img'); f.src = `data/mini_${c}.webp`; f.alt = C.corto; f.title = C.corto; f.width = 264; f.height = 95; m.append(f, el('i', s || C.skin)); q.append(m); } return q; };
 const dif = d => (d < 0 ? '−' : '+') + Math.abs(d).toFixed(3);
 export const MEDALLAS = [['oro', 1, 'El Fitipaldi'], ['plata', 1, 'El Taxista'], ['bronce', 1, 'El Dominguero']]; // los tiempos llegan de data/pilotos.json
 export const medallas = riv => { for (const m of MEDALLAS) m[1] = riv.find(r => r.nombre === m[2]).t; };
