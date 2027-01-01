@@ -1,8 +1,8 @@
 // El coche en pantalla: pintura con barniz y reflejos de la calle, ruedas, frenos al rojo, faros y balanceo.
-import { THREE, U, pbr, parche } from './base.js?v=7aadc33f';
-import { CIELO_GLSL } from './cielo.js?v=7aadc33f';
-import { deshaz } from './mundo.js?v=7aadc33f';
-import { librea, letrasRueda, DET } from './librea.js?v=7aadc33f';
+import { THREE, U, pbr, parche } from './base.js?v=4c5ad772';
+import { CIELO_GLSL } from './cielo.js?v=4c5ad772';
+import { deshaz } from './mundo.js?v=4c5ad772';
+import { librea, letrasRueda, DET } from './librea.js?v=4c5ad772';
 export const UV = { uCubo: { value: null }, uCuboOn: { value: 0 }, uBarra: { value: -9 } };
 const FIS = 'material.clearcoat*=1.-smoothstep(.36,.46,roughnessFactor)*.85;';
 const REF = `{ vec3 Vw=normalize(uCam-vW),Nv=inverseTransformDirection(normalize(vNormal),viewMatrix),Rw=reflect(-Vw,Nv);float F=.05+.95*pow(1.-max(dot(Nv,Vw),0.),5.);
@@ -21,8 +21,18 @@ function despega(g, pieza, mat) {
   const k = CAPA[mat]; if (!k || !/_(luces|exterior)/.test(pieza)) return g; const p = g.attributes.position, n = g.attributes.normal; if (!n) return g;
   for (let i = 0; i < p.count; i++) if (p.getZ(i) < -1.5) p.setXYZ(i, p.getX(i) + n.getX(i) * k, p.getY(i) + n.getY(i) * k, p.getZ(i) + n.getZ(i) * k); return g;
 }
-// zaga del Potroche: chapa blanca y una sola franja roja de lado a lado, que va pintada en la librea. Fuera el panel negro, su carcasa y las tiras sueltas
-function limpia(g, pieza, mat) {
+// zaga del Potroche: chapa blanca y una sola barra roja fina de lado a lado, con relieve y el mismo cristal rojo oscuro que la del Ferrayo. Fuera el panel negro, su carcasa y las tiras sueltas
+const Y_LUZ = x => { const P = [[0, .735], [.30, .7335], [.55, .7290], [.70, .7250], [.80, .7215], [.92, .7150]]; x = Math.abs(x); let i = 0; while (i < 4 && x > P[i + 1][0]) i++; const [a, b] = [P[i], P[i + 1]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
+function barraLuz(chapa) { // sigue la superficie de la carrocería: en cada punto busca la chapa mirando desde atrás
+  const p = chapa.attributes.position, I = chapa.index, n = I ? I.count : p.count, T = []; for (let i = 0; i < n; i += 3) { const t = [0, 1, 2].map(j => I ? I.getX(i + j) : i + j).map(k => [p.getX(k), p.getY(k), p.getZ(k)]); if (Math.min(t[0][2], t[1][2], t[2][2]) < -1.4 && Math.max(t[0][1], t[1][1], t[2][1]) > .64 && Math.min(t[0][1], t[1][1], t[2][1]) < .78) T.push(t); }
+  const z = (x, y) => { let m = null; for (const [a, b, c] of T) { const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); if (Math.abs(d) < 1e-9) continue; const u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d, v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d; if (u < -.001 || v < -.001 || u + v > 1.001) continue; const q = u * a[2] + v * b[2] + (1 - u - v) * c[2]; if (m === null || q < m) m = q; } return m; };
+  const V = [], tira = (x0, x1, pasos, fy, fh, alto) => { const S = []; for (let i = 0; i <= pasos; i++) { const x = x0 + (x1 - x0) * i / pasos, y = fy(x), h = fh(x, i / pasos), c = z(x, y), s = z(x, y + .012), e = z(x + .012 * (x < 0 ? 1 : -1), y); if (c === null) continue; const N = new THREE.Vector3(e === null ? 0 : (e - c) / (.012 * (x < 0 ? 1 : -1)), s === null ? 0 : (s - c) / .012, -1).normalize(), B = new THREE.Vector3(0, 1, 0).addScaledVector(N, -N.y).normalize(), k = Math.min(1, h / .005) * alto; S.push([[-1, -.006], [-1, k * .45], [-.72, k], [.72, k], [1, k * .45], [1, -.006]].map(([b, o]) => new THREE.Vector3(x, y, c).addScaledVector(B, b * h).addScaledVector(N, o))); }
+    for (let i = 0; i + 1 < S.length; i++) for (let j = 0; j < 5; j++) { const [a, b, c, d] = [S[i][j], S[i][j + 1], S[i + 1][j + 1], S[i + 1][j]]; for (const q of [a, b, c, a, c, d]) V.push(q.x, q.y, q.z); } };
+  tira(-.90, .90, 56, Y_LUZ, x => .0098 * Math.min(1, (.902 - Math.abs(x)) / .10 + .25), .013); for (const l of [1, -1]) for (const [a, b, d] of [[.44, .565, .029], [.585, .69, .029], [.47, .66, .046]]) tira(l > 0 ? a : -b, l > 0 ? b : -a, 8, x => Y_LUZ(x) - d, (x, t) => .0062 * Math.min(1, Math.min(t, 1 - t) * 8 + .3), .007);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(V.length).fill(1.5), 3)); g.computeVertexNormals(); return g;
+}
+function limpia(g, pieza, mat, pz) {
+  if (/^porsche_luces/.test(pieza) && mat === 'piloto') { const o = pz.porsche_carroceria?.find(q => q.material.name === 'pintura' && q._d); if (o) return pz.porsche_carroceria.luz ||= barraLuz(o._d); }
   const A = g.attributes, p = A.position, c = A.color; if (/^porsche_carroceria/.test(pieza) && mat === 'pintura' && c) { for (let i = 0; i < p.count; i++) if (p.getZ(i) < -1.45 && p.getY(i) > .60 && p.getY(i) < .86) { const k = .96 * Math.min(1, (-1.45 - p.getZ(i)) / .15); c.setXYZ(i, Math.max(c.getX(i), k), Math.max(c.getY(i), k), Math.max(c.getZ(i), k)); } return g; }
   if (!/^porsche_(exterior|luces)/.test(pieza) || !/^(optica|piloto|pilotoN)$/.test(mat)) return g; const I = g.index, n = I ? I.count : p.count, Q = [];
   for (let i = 0; i < n; i += 3) { const t = [0, 1, 2].map(j => I ? I.getX(i + j) : i + j), m = f => (p[f](t[0]) + p[f](t[1]) + p[f](t[2])) / 3, y = m('getY'); if (m('getZ') > -1.5 || y < .60 || y > .90) Q.push(...t); }
@@ -52,7 +62,7 @@ export class Vehiculo {
     };
     // piezas con nombre: carrocería, exterior, cristales, luces, interior, volante, ruedas y pinzas. «__l1/__l2» son versiones ligeras para verlo de lejos
     const pz = {}, pre = { porron: 'porsche', corbeta: 'corvette', ferralla: 'ferrari' }[id]; glb.scene.updateMatrixWorld(true); glb.scene.traverse(o => { if (!o.isMesh) return; const n = o.parent && o.parent.parent ? o.parent.name : o.name; (pz[n] ||= []).push(o); });
-    const nueva = !!pz[pre + '_carroceria'], mk = n => { const q = new THREE.Group(); [n, n + '__l1', n + '__l2'].forEach((m, k) => { if (!pz[m]) return; const N = new THREE.Group(); N.visible = !k; for (const o of pz[m]) { const x = new THREE.Mesh(o._d ||= hondo(limpia(despega(deshaz(o), n, o.material.name), n, o.material.name), o.material.name), M[o.material.name] || M.mate); x.castShadow = x.receiveShadow = !/^(luna|lente)/.test(o.material.name); N.add(x); } q.add(N); if (nueva) (this.niv[k] ||= []).push(N); }); return q; }; this.niv = []; this.nivel = 0;
+    const nueva = !!pz[pre + '_carroceria'], mk = n => { const q = new THREE.Group(); [n, n + '__l1', n + '__l2'].forEach((m, k) => { if (!pz[m]) return; const N = new THREE.Group(); N.visible = !k; for (const o of pz[m]) { const x = new THREE.Mesh(o._d ||= hondo(limpia(despega(deshaz(o), n, o.material.name), n, o.material.name, pz), o.material.name), M[o.material.name] || M.mate); x.castShadow = x.receiveShadow = !/^(luna|lente)/.test(o.material.name); N.add(x); } q.add(N); if (nueva) (this.niv[k] ||= []).push(N); }); return q; }; this.niv = []; this.nivel = 0;
     this.caja = new THREE.Group(); if (nueva) { this.cuerpo = new THREE.Group(); for (const k of ['carroceria', 'exterior', 'cristales', 'luces', 'interior']) this.cuerpo.add(mk(`${pre}_${k}`)); const v = new THREE.Group(), g2 = new THREE.Group(); v.position.set(...ch.volante); v.rotation.x = -.31; g2.add(mk(pre + '_volante')); v.add(g2); this.volante = g2; this.cuerpo.add(v); } else this.cuerpo = mk(id);
     this.caja.add(this.cuerpo); g.add(this.caja); this.ruedas = []; const e = ch.eje, b = nueva ? pre : id; for (const [n, z, l, v, h] of [['_rd', e, 1, ch.via[0], ch.rr], ['_rd', e, -1, ch.via[0], ch.rr], ['_rt', -e, 1, ch.via[1], ch.rrt || ch.rr], ['_rt', -e, -1, ch.via[1], ch.rrt || ch.rr]]) { const pv = new THREE.Group(), gi = new THREE.Group(), r = mk(b + n); if (l < 0) r.rotation.y = Math.PI; gi.add(r); pv.add(gi); if (nueva) { const q = mk(pre + '_pinza' + (z > 0 ? '_d' : '_t')); q.scale.x = l; pv.add(q); } pv.position.set(l * v, h, z); g.add(pv); this.ruedas.push({ pv, gi, l, del: z > 0 }); }
     this.rueda = { ...vo, pars, varying: vo.varying + 'varying vec3 vRM;\n', parsV: 'attribute vec3 aRM;\n', vert: vo.vert + 'vRM=aRM;', key: 'coche' + id, rug: 'roughnessFactor=vRM.x;', normal: 'metalnessFactor=vRM.y;', frag: 'bool gO=vRM.z>.5&&vRM.z<1.5,dI=vRM.z>1.5;if(gO)' + fGoma + 'if(dI)' + fDisco, emis: 'totalEmissiveRadiance=vec3(0.);if(dI)' + eDisco }; /* piezas lisas, goma y discos con el mismo material: cada vértice dice qué es */

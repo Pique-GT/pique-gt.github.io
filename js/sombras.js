@@ -1,6 +1,6 @@
 // Sombras en dos partes: la de la ciudad no se mueve y solo se rehace cada pocos metros; la del coche va en un mapa propio, pequeño y nítido, que viaja con él.
 // Así casi todos los cuadros se ahorran una pasada entera de dibujo (unas 45 órdenes y 90.000 triángulos en el teléfono).
-import { THREE, U } from './base.js?v=7aadc33f';
+import { THREE, U } from './base.js?v=4c5ad772';
 const R = 3.7, CAPA = 6, BI = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1);
 export class SombraCoche {
   constructor(r) {

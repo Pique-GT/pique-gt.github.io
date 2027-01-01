@@ -1,5 +1,5 @@
 // El menú es un escaparate: el coche aparcado delante de un monumento, con más definición que en carrera, y el suelo recién regado que lo refleja.
-import { THREE, U } from './base.js?v=7aadc33f';
+import { THREE, U } from './base.js?v=4c5ad772';
 const R = 11;
 export class Escaparate {
   constructor(esc) {

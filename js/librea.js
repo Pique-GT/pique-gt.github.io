@@ -1,6 +1,6 @@
 // Pintado de los coches: color + (rugosidad, piloto trasero, faro) en un atlas que casa con tools/blender/coches.py.
 // Las formas se dan en metros sobre el coche. zt = (z, t) recorre la sección: 1 cintura, 2 aleta, 3 base del cristal, 4 techo, 5 eje.
-import { THREE, TAC, sube } from './base.js?v=7aadc33f';
+import { THREE, TAC, sube } from './base.js?v=4c5ad772';
 const E = 360, W = 1900, H = 2160, ES = "italic 900 100px 'Saira Condensed','Arial Narrow',sans-serif", RE = "900 100px 'Saira Condensed','Arial Narrow',sans-serif";
 const lienzo = (k) => { const c = document.createElement('canvas'); c.width = W * k; c.height = H * k; const x = c.getContext('2d'); x.scale(k, k); return [c, x]; };
 export const DET = new URLSearchParams(location.search).has('det'); // chapa con más profundidad: todo va pintado en las mismas texturas, no cuesta nada al correr
@@ -171,7 +171,7 @@ const LIB = {
 // patrocinador de cada coche, rotulado en parabrisas (o techo), costados y morro
 const ROT = {
   corbeta(p) { const s = 'MALA LECHE'; p.rotulo([0, 0, .505], [1, 0, 0], [0, 0, -1], s, .085, '#fff', ['T'], .60); p.rotuloL(.33, .712, s, .078, .50, '#0d0e10'); p.rotuloL(-.64, .228, s, .070, .48, '#ffc400'); p.rotuloL(-1.27, .806, s, .060, .36, '#0d0e10'); },
-  porron(p) { const s = 'PURA SANGRE'; p.rotulo([0, 0, .125], [1, 0, 0], [0, 0, -1], s, .10, '#101113', ['T'], .74); p.rotuloL(.22, .238, s, .070, .52, '#101113'); const L = { c: '#d0100c', r: .14, p: 1, s: 0 }; /* luz de atrás: una línea fina de lado a lado que se afila en las puntas, y dos rayitas a cada lado */ p.cola([[0, .742], [.30, .740], [.55, .735], [.70, .731], [.80, .728], [.875, .723], [.875, .714], [.80, .717], [.70, .719], [.55, .722], [.30, .726], [0, .728]], L); p.lado([[-2.6, .731], [-2.10, .727], [-1.95, .721], [-1.90, .717], [-1.95, .715], [-2.10, .714], [-2.6, .719]], L); for (const [a, b, y] of [[.47, .585, .703], [.605, .70, .703], [.49, .68, .687]]) p.cola([[a, y + .0045], [b, y + .0035], [b - .008, y - .0045], [a + .008, y - .0045]], { ...L, c: '#ff2a20' }); },
+  porron(p) { const s = 'PURA SANGRE'; p.rotulo([0, 0, .125], [1, 0, 0], [0, 0, -1], s, .10, '#101113', ['T'], .74); p.rotuloL(.22, .238, s, .070, .52, '#101113'); /* sombra suave de la chapa alrededor de la barra de luz, que es una pieza con relieve (vehiculo.js) */ const L = { c: 'rgba(70,66,64,.55)' }, D = { c: 'rgba(70,66,64,.28)' }; p.cola([[0, .753], [.30, .751], [.55, .746], [.70, .740], [.90, .730], [.90, .702], [.70, .708], [.55, .711], [.30, .715], [0, .717]], D); p.cola([[0, .748], [.30, .746], [.55, .741], [.70, .736], [.90, .726], [.90, .708], [.70, .714], [.55, .717], [.30, .721], [0, .723]], L); },
   ferralla(p) { const s = 'ALTA TENSIÓN'; p.rotulo([0, 0, .625], [1, 0, 0], [0, 0, -1], s, .105, '#14161b', ['T'], .66); p.rotuloL(.25, .588, s, .072, .74, '#14161b'); p.rotulo([0, 0, 1.55], [1, 0, 0], [0, 0, -1], s, .10, '#f4f4f0', ['T'], .56); },
 };
 // detalle de chapa: pasos de rueda con labio y sombra, polvo de freno, remaches, y brillo desigual. Todo se pinta una vez al cargar
