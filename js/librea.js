@@ -1,6 +1,6 @@
 // Pintado de los coches: color + (rugosidad, piloto trasero, faro) en un atlas que casa con tools/blender/coches.py.
 // Las formas se dan en metros sobre el coche. zt = (z, t) recorre la sección: 1 cintura, 2 aleta, 3 base del cristal, 4 techo, 5 eje.
-import { THREE, TAC, sube } from './base.js?v=cf964fae';
+import { THREE, TAC, sube } from './base.js?v=53afede2';
 const E = 360, W = 1900, H = 2160, ES = "italic 900 100px 'Saira Condensed','Arial Narrow',sans-serif", RE = "900 100px 'Saira Condensed','Arial Narrow',sans-serif";
 const lienzo = (k) => { const c = document.createElement('canvas'); c.width = W * k; c.height = H * k; const x = c.getContext('2d'); x.scale(k, k); return [c, x]; };
 const VISTA = { // metros → píxeles en cada proyección
