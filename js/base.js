@@ -35,6 +35,10 @@ if (LIGERO) {
   cam('envmap_physical_pars_fragment', '#ifdef USE_ENVMAP', '#ifdef USE_ENVMAP\nuniform vec3 uAmb[6];\nvec3 amb6(vec3 n){vec3 q=n*n;return q.x*(n.x>0.?uAmb[0]:uAmb[1])+q.y*(n.y>0.?uAmb[2]:uAmb[3])+q.z*(n.z>0.?uAmb[4]:uAmb[5]);}');
   cam('envmap_physical_pars_fragment', 'vec4 envMapColor = textureCubeUV( envMap, envMapRotation * worldNormal, 1.0 );', 'vec4 envMapColor = vec4( amb6( worldNormal ), 1. );');
   cam('envmap_physical_pars_fragment', 'vec4 envMapColor = textureCubeUV( envMap, envMapRotation * reflectVec, roughness );', 'vec4 envMapColor = roughness > .6 ? vec4( amb6( reflectVec ), 1. ) : textureCubeUV( envMap, envMapRotation * reflectVec, roughness );');
+} else if (!matchMedia('(pointer: coarse)').matches) { // Ultra en ordenador: la sombra del coche también va aparte (sombras.js), para poder recogerla debajo
+  U.uAutoS = { value: null }; U.uAutoM = { value: new THREE.Matrix4().makeScale(0, 0, 0) }; const C = THREE.ShaderChunk, f = 'return mix( 1.0, shadow, shadowIntensity );', p = C.shadowmap_pars_fragment;
+  if (p.includes(f)) C.shadowmap_pars_fragment = '#ifdef USE_SHADOWMAP\nuniform sampler2D uAutoS;uniform mat4 uAutoM;\n#endif\n' + p.replace(f, `vec3 a5=(uAutoM*vec4(shadowCoord.xyz,1.)).xyz;if(a5.x>.01&&a5.x<.99&&a5.y>.01&&a5.y<.99&&a5.z>0.){a5.z=min(a5.z-.002,.9995);float s5=0.;for(int y=-1;y<3;y++)for(int x=-1;x<3;x++)s5+=texture2DCompare(uAutoS,(floor(a5.xy*512.-.5)+.5+vec2(x,y))/512.,a5.z)*(x==-1?1.-fract(a5.x*512.-.5):x==2?fract(a5.x*512.-.5):1.)*(y==-1?1.-fract(a5.y*512.-.5):y==2?fract(a5.y*512.-.5):1.);shadow*=s5/9.;}
+		` + f);
 }
 export const RUIDO = /* glsl */`
 
