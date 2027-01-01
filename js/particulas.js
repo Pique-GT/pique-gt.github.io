@@ -1,5 +1,5 @@
 // Humo, chispas, hojas, agua pulverizada, llamaradas y confeti en un único sistema de puntos (alfa premultiplicado: a=0 suma luz). Y marcas de goma.
-import { THREE, U } from './base.js?v=53afede2';
+import { THREE, U } from './base.js?v=7aadc33f';
 // nube: bocanadas con volumen (textura propia, luz del sol y se deshacen por los bordes); gira: hojas y confeti; luz: brillan solas
 const TIPO = { humo: { v: 1.1, g: -.55, r: 1.3, t0: .38, t1: 2.3, a: .62, nube: 1 }, polvo: { v: 1.7, g: -.12, r: 1.3, t0: .55, t1: 3.6, a: .74, nube: 1 }, grava: { v: .55, g: 9.8, r: .5, t0: .055, t1: .045, a: 1, gira: 1 }, chispa: { v: .55, g: 9.8, r: .4, t0: .05, t1: .02, a: 1, luz: 1 }, hoja: { v: 2.8, g: 1.3, r: 1.6, t0: .13, t1: .13, a: 1, gira: 1 }, agua: { v: .75, g: 3.2, r: 2.2, t0: .22, t1: 1.3, a: .20 }, fuego: { v: .11, g: -1, r: 1, t0: .16, t1: .42, a: .9, luz: 1 }, confeti: { v: 5, g: 1.5, r: 1.8, t0: .09, t1: .09, a: 1, gira: 1 } };
 // Cuatro bocanadas distintas en una textura de 256: densidad (R) y hacia dónde mira cada bulto (G, B), para darles luz y sombra

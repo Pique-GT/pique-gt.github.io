@@ -1,6 +1,6 @@
 // Sonido 100 % sintetizado a partir de medidas de los coches reales (js/motores.js). Cada motor se construye sumando sus armónicos
 // de media vuelta con el nivel que tienen en la realidad, más el soplido del escape, y se guarda en bucles por régimen (con gas / reteniendo).
-import { HUELLA, FRE, ARRANQUE } from './motores.js?v=53afede2';
+import { HUELLA, FRE, ARRANQUE } from './motores.js?v=7aadc33f';
 const REG = [.20, .32, .44, .56, .68, .80, .92, 1.0], FR = 44100, LF = FRE.map(Math.log2);
 // silbido de los engranajes rectos del cambio: Hz por m/s, armónicos y nivel con gas y sin él
 const ENG = { v8: [21, [1, 2.02], .024, .018], boxer6: [15.6, [1, 2, 3], [.060, .075, .040], [.030, .15, .10]], v6t: [34, [1, 1.5], .006, .020] };
@@ -36,11 +36,11 @@ let TAL = null; const PED = {}, hay = f => REG.every(q => CAJA[f.sonido.tipo + q
 export function prepara(f) {
   const t = f.sonido.tipo; return PED[t] ||= (async () => {
     const L = REG.flatMap(q => [1, 0].map(g => [t + q + g, t, q * f.rpmMax, g]));
-    try { TAL ||= new Worker(new URL('./taller.js?v=53afede2', import.meta.url), { type: 'module' }); await new Promise((ok, no) => { let n = L.length; const oye = e => { if (!e.data[0].startsWith(t)) return; CAJA[e.data[0]] = e.data[1]; if (!--n) { TAL.removeEventListener('message', oye); ok(); } }; TAL.addEventListener('message', oye); TAL.addEventListener('error', no); setTimeout(no, 25000); for (const l of L) TAL.postMessage(l); }); }
+    try { TAL ||= new Worker(new URL('./taller.js?v=7aadc33f', import.meta.url), { type: 'module' }); await new Promise((ok, no) => { let n = L.length; const oye = e => { if (!e.data[0].startsWith(t)) return; CAJA[e.data[0]] = e.data[1]; if (!--n) { TAL.removeEventListener('message', oye); ok(); } }; TAL.addEventListener('message', oye); TAL.addEventListener('error', no); setTimeout(no, 25000); for (const l of L) TAL.postMessage(l); }); }
     catch { TAL = null; for (const [id, , rpm, g] of L) if (!CAJA[id]) { await new Promise(s => setTimeout(s, 40)); CAJA[id] = bucle(t, rpm, g); } }
   })();
 }
-export const hazArranque = t => PED[t + 'arr'] ||= new Promise((ok, no) => { TAL ||= new Worker(new URL('./taller.js?v=53afede2', import.meta.url), { type: 'module' }); const id = 'arr-' + t, oye = e => { if (e.data[0] !== id) return; TAL.removeEventListener('message', oye); ok(e.data[1]); }; TAL.addEventListener('message', oye); TAL.postMessage([id, 'arranque', t]); setTimeout(no, 25000); }).catch(() => arranque(t));
+export const hazArranque = t => PED[t + 'arr'] ||= new Promise((ok, no) => { TAL ||= new Worker(new URL('./taller.js?v=7aadc33f', import.meta.url), { type: 'module' }); const id = 'arr-' + t, oye = e => { if (e.data[0] !== id) return; TAL.removeEventListener('message', oye); ok(e.data[1]); }; TAL.addEventListener('message', oye); TAL.postMessage([id, 'arranque', t]); setTimeout(no, 25000); }).catch(() => arranque(t));
 // El público: dos bucles que fabrica el mismo hilo aparte, después de los motores
 let PUB = null; const publico = () => PUB ||= new Promise(ok => { if (!TAL) return ok(null); const o = {}, oye = e => { if (!e.data[0].startsWith('gente-')) return; o[e.data[0].slice(6)] = e.data[1]; if (o.rumor && o.grito) { TAL.removeEventListener('message', oye); ok(o); } }; TAL.addEventListener('message', oye); for (const t of ['rumor', 'grito']) TAL.postMessage(['gente-' + t, 'gente']); });
 // Multitud grabada (data/ovacion.mp3). Cada navegador añade su silencio a los mp3: se recortan los bordes y se funde el final con el principio. Si no llega, queda el público sintetizado
@@ -56,7 +56,7 @@ export class Audio {
   }
   calla() { this.pide = null; const q = this.arr; if (!q) return; this.arr = null; q.a.gain.setTargetAtTime(0, this.c.currentTime, .05); q.s.stop(this.c.currentTime + .35); }
   async abre(ficha) {
-    if (!this.ctx()) return; if (!this.m) { const c = this.c; this.calla(); this.m = c.createGain(); this.m.gain.value = 0; const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; k.attack.value = .004; k.release.value = .16; this.m.connect(k).connect(c.destination); this.rev = c.createConvolver(); this.rev.buffer = this.calle(); const rg = this.rg = c.createGain(); rg.gain.value = .35; this.rev.connect(rg).connect(this.m); this.ruido = this.buf(c.sampleRate * 2, i => Math.random() * 2 - 1); this.fondos(); prepara(ficha).then(() => ovacion(c)).then(B => this.multitud(B, B), () => publico().then(o => { if (!o) return; const b = k => { const B = c.createBuffer(2, o[k][0].length, 32000); o[k].forEach((x, i) => B.copyToChannel(x, i)); return B; }; this.multitud(b('rumor'), b('grito')); })).catch(() => 0); }
+    this.calla(); /* al correr se corta el arranque del menú, siempre */ if (!this.ctx()) return; if (!this.m) { const c = this.c; this.m = c.createGain(); this.m.gain.value = 0; const k = c.createDynamicsCompressor(); k.threshold.value = -14; k.ratio.value = 5; k.attack.value = .004; k.release.value = .16; this.m.connect(k).connect(c.destination); this.rev = c.createConvolver(); this.rev.buffer = this.calle(); const rg = this.rg = c.createGain(); rg.gain.value = .35; this.rev.connect(rg).connect(this.m); this.ruido = this.buf(c.sampleRate * 2, i => Math.random() * 2 - 1); this.fondos(); prepara(ficha).then(() => ovacion(c)).then(B => this.multitud(B, B), () => publico().then(o => { if (!o) return; const b = k => { const B = c.createBuffer(2, o[k][0].length, 32000); o[k].forEach((x, i) => B.copyToChannel(x, i)); return B; }; this.multitud(b('rumor'), b('grito')); })).catch(() => 0); }
     if (this.c.state === 'suspended') await this.c.resume(); this.motor(ficha);
   }
   // de lejos llega apagado (rumor) y al pasar por delante se abre (grito)

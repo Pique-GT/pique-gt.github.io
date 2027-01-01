@@ -1,8 +1,9 @@
 // Pintado de los coches: color + (rugosidad, piloto trasero, faro) en un atlas que casa con tools/blender/coches.py.
 // Las formas se dan en metros sobre el coche. zt = (z, t) recorre la sección: 1 cintura, 2 aleta, 3 base del cristal, 4 techo, 5 eje.
-import { THREE, TAC, sube } from './base.js?v=53afede2';
+import { THREE, TAC, sube } from './base.js?v=7aadc33f';
 const E = 360, W = 1900, H = 2160, ES = "italic 900 100px 'Saira Condensed','Arial Narrow',sans-serif", RE = "900 100px 'Saira Condensed','Arial Narrow',sans-serif";
 const lienzo = (k) => { const c = document.createElement('canvas'); c.width = W * k; c.height = H * k; const x = c.getContext('2d'); x.scale(k, k); return [c, x]; };
+export const DET = new URLSearchParams(location.search).has('det'); // chapa con más profundidad: todo va pintado en las mismas texturas, no cuesta nada al correr
 const VISTA = { // metros → píxeles en cada proyección
   I: (z, y) => [(2.6 - z) * E, (1.3 - y) * E], D: (z, y) => [(z + 2.6) * E, 468 + (1.3 - y) * E], T: (x, z) => [(z + 2.6) * E, 936 + (1.05 - x) * E],
   F: (x, y) => [(x + 1.05) * E, 1692 + (1.3 - y) * E], C: (x, y) => [800 + (1.05 - x) * E, 1692 + (1.3 - y) * E],
@@ -39,11 +40,17 @@ class Pintor {
     if (!/^(\d|\d\d)$/.test(s)) return; const pr = (v, q) => v === 'T' ? VISTA.T(q[0], q[2]) : v === 'I' || v === 'D' ? VISTA[v](q[2], q[1]) : VISTA[v](q[0], q[1]);
     for (const v of vistas) this.en(v, (c, dat) => { if (dat) return; const o = pr(v, P0), a = pr(v, P0.map((x, i) => x + U[i])), b = pr(v, P0.map((x, i) => x - V[i])); c.transform((a[0] - o[0]), (a[1] - o[1]), (b[0] - o[0]), (b[1] - o[1]), o[0], o[1]); c.scale(h / 72, h / 72); c.font = fuente; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(s).width * h / 72; if (an && w > an) c.scale(an / w, 1); c.fillStyle = col; c.fillText(s, 0, 4); });
   }
+  // la skin va rotulada en la chapa (y solo ahí): misma idea que pega(), con el ancho fijado en metros
+  rotulo(P0, U, V, s, h, col, vistas, an, { fuente = ES, borde } = {}) {
+    const pr = (v, q) => v === 'T' ? VISTA.T(q[0], q[2]) : v === 'I' || v === 'D' ? VISTA[v](q[2], q[1]) : VISTA[v](q[0], q[1]);
+    for (const v of vistas) this.en(v, (c, dat) => { if (dat) return; const o = pr(v, P0), a = pr(v, P0.map((x, i) => x + U[i])), b = pr(v, P0.map((x, i) => x - V[i])); c.transform(a[0] - o[0], a[1] - o[1], b[0] - o[0], b[1] - o[1], o[0], o[1]); c.scale(h / 72, h / 72); c.font = fuente; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(s).width * h / 72; c.scale(an / w, 1); if (borde) { c.lineWidth = 12; c.lineJoin = 'round'; c.strokeStyle = borde; c.strokeText(s, 0, 4); } c.fillStyle = col; c.fillText(s, 0, 4); });
+  }
+  rotuloL(z, y, s, h, an, col, o, sube = 0) { for (const l of [1, -1]) this.rotulo([l * .9, y, z], [0, sube * l * (l > 0 ? 1 : -1), -l], [0, 1, 0], s, h, col, [l > 0 ? 'I' : 'D'], an, o); }
   relieve() { if (!this.h) { this.h = lienzo(1); const [, x] = this.h; x.fillStyle = '#808080'; x.fillRect(0, 0, W, H); } return this.h[1]; }
   // junta entre paneles: línea oscura y surco (T y C se reflejan, L pinta los dos costados)
   junta(v, pts, l) {
-    const h = this.relieve(), vs = v === 'L' ? [['I', 1], ['D', 1]] : [[v, 1], [v, -1]]; for (const [w, k] of vs) for (const [c, col, g] of [[this.x, 'rgba(14,15,17,.78)', l], [h, 'rgba(0,0,0,.55)', l * 2.2], [h, 'rgba(0,0,0,.8)', l]]) {
-      const [x, y, a, b] = CAJA[w]; c.save(); c.beginPath(); c.rect(x, y, a, b); c.clip(); c.beginPath(); const Q = pts.map(p => VISTA[w](p[0] * k, p[1])); c.moveTo(...Q[0]); for (let i = 1; i < Q.length - 1; i++) c.quadraticCurveTo(...Q[i], (Q[i][0] + Q[i + 1][0]) / 2, (Q[i][1] + Q[i + 1][1]) / 2); c.lineTo(...Q[Q.length - 1]); c.lineWidth = g * E; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = col; c.stroke(); c.restore(); }
+    const h = this.relieve(), vs = v === 'L' ? [['I', 1], ['D', 1]] : [[v, 1], [v, -1]]; for (const [w, k] of vs) for (const [c, col, g] of [[this.x, 'rgba(14,15,17,.78)', l], [h, 'rgba(0,0,0,.55)', l * 2.2], [h, 'rgba(0,0,0,.8)', l], ...(DET ? [[this.x, 'rgba(8,8,10,.10)', l * 9], [this.x, 'rgba(8,8,10,.16)', l * 4.5], [h, 'rgba(0,0,0,.20)', l * 6], [h, 'rgba(0,0,0,.35)', l * 3.6]] : [])]) {
+      const [x, y, a, b] = CAJA[w]; c.save(); if (c === this.x && col.endsWith(',.78)') && DET) { /* filo de la chapa que coge luz junto al hueco */ c.save(); c.beginPath(); c.rect(x, y, a, b); c.clip(); c.translate(0, l * E * .75); c.beginPath(); pts.forEach((p, i) => { const q = VISTA[w](p[0] * k, p[1]); i ? c.lineTo(...q) : c.moveTo(...q); }); c.lineWidth = l * E * .5; c.strokeStyle = 'rgba(255,255,255,.34)'; c.stroke(); c.restore(); } c.beginPath(); c.rect(x, y, a, b); c.clip(); c.beginPath(); const Q = pts.map(p => VISTA[w](p[0] * k, p[1])); c.moveTo(...Q[0]); for (let i = 1; i < Q.length - 1; i++) c.quadraticCurveTo(...Q[i], (Q[i][0] + Q[i + 1][0]) / 2, (Q[i][1] + Q[i + 1][1]) / 2); c.lineTo(...Q[Q.length - 1]); c.lineWidth = g * E; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = col; c.stroke(); c.restore(); }
   }
   tornillo(v, a, b, r) { const h = this.relieve(); for (const q of v === 'L' ? [VISTA.I(a, b), VISTA.D(a, b)] : [VISTA[v](a, b), VISTA[v](-a, b)]) { for (const [c, col, k] of [[this.x, 'rgba(30,32,36,.75)', 1], [this.x, '#8d939a', .62], [h, '#3a3a3a', 1.15], [h, '#b8b8b8', .7]]) { c.fillStyle = col; c.beginPath(); c.arc(...q, r * E * k, 0, 7); c.fill(); } } }
   normal() { // surcos y tornillos → mapa de normales
@@ -87,7 +94,7 @@ const LIB = {
     p.lado([[.462, .302], [.098, .322], [.098, .620], [.462, .604]], { c: B, r: .3, s: 0 }); p.lado([[.455, .334], [.105, .352], [.105, .586], [.455, .570]], { c: V, r: .3, s: 0 }); for (const l of [1, -1]) p.pega([l * .90, .462, .280], [0, 0, -l], [0, 1, 0], '63', .225, '#fff', [l > 0 ? 'I' : 'D'], RE, .25);
     p.lado([[.486, .366], [.700, .356], [.692, .506], [.478, .522]], { c: '#0a0c0d', r: .12, s: 0 }); for (const l of [1, -1]) p.pega([l * .90, .440, .588], [0, 0, -l], [0, 1, 0], '1', .115, '#ff5436', [l > 0 ? 'I' : 'D'], RE, .1);
     for (let i = 0; i < 9; i++) p.lado([[.070, .492 + i * .0165], [-.165, .508 + i * .0150], [-.165, .508 + (i + 1) * .0150], [.070, .492 + (i + 1) * .0165]], { c: i % 2 ? '#fff' : '#b5202c', r: .3, s: 0 }); p.lado([[.070, .558], [-.035, .562], [-.035, .642], [.070, .641]], { c: '#1f3f8f', r: .3, s: 0 });
-    p.marca(-1.27, .806, .30, .050, '#1d4fa3', '#d3141d'); p.marca(-.80, .510, .16, .034, '#1b3f8b'); p.marca(-.80, .448, .16, .034, '#1f66b8'); p.marca(.60, .640, .15, .022, N); p.marca(-.55, .235, .24, .040, Y, '#c71a1a');
+    p.marca(-.80, .510, .16, .034, '#1b3f8b'); p.marca(-.80, .448, .16, .034, '#1f66b8');
     // número del capó y bandera al otro lado
     p.forma('T', [[.215, 1.655], [.520, 1.700], [.462, 1.885], [.190, 1.850]], { c: B, r: .3, s: 0 }); p.forma('T', [[.228, 1.688], [.505, 1.728], [.462, 1.872], [.204, 1.838]], { c: V, r: .3, s: 0 }); p.pega([.350, 0, 1.782], [.99, 0, .14], [.20, 0, -.98], '63', .135, '#fff', ['T'], RE, .2);
     for (let i = 0; i < 8; i++) p.forma('T', [[-.26 - i * .024, 1.66], [-.284 - i * .024, 1.66], [-.262 - i * .022, 1.80], [-.24 - i * .022, 1.80]], { c: i % 2 ? '#fff' : '#b5202c', r: .3, s: 0 }); p.forma('T', [[-.26, 1.66], [-.356, 1.66], [-.345, 1.735], [-.25, 1.735]], { c: '#1f3f8f', r: .3, s: 0 });
@@ -149,8 +156,8 @@ const LIB = {
     p.forma('T', [[-.425, 1.500], [-.725, 1.480], [-.735, 1.870], [-.425, 1.880]], { c: B, r: .3, s: 0 }); p.forma('T', [[-.430, 1.580], [-.728, 1.570], [-.733, 1.800], [-.428, 1.806]], { c: V, r: .3, s: 0 }); p.pega([-.580, 0, 1.690], [.995, 0, .06], [.10, 0, -.99], '21', .185, '#fff', ['T'], RE, .22);
     // pantalla lateral, escudo amarillo y pastillas de color sin nombres
     p.lado([[.700, .468], [.312, .464], [.300, .228], [.694, .220]], { c: '#090b0d', r: .12, s: 0 }); p.lado([[.640, .430], [.375, .427], [.365, .258], [.635, .254]], { c: '#12603a', r: .2, s: 0, l: .008, cierra: 1 }); for (const l of [1, -1]) p.pega([l * .97, .343, .505], [0, 0, -l], [0, 1, 0], '1', .145, '#3fe08a', [l > 0 ? 'I' : 'D'], RE, .06);
-    p.lado([[.935, .615], [.868, .615], [.868, .560], [.900, .526], [.935, .560]], { c: '#f3d21b', r: .3, s: 0 }); const o = (z, y, a, b, c) => p.lado([...Array(18)].map((_, i) => [z + a * Math.cos(i * Math.PI / 9), y + b * Math.sin(i * Math.PI / 9)]), { c, r: .3, s: 0 }); o(.040, .305, .076, .082, B); o(.040, .305, .068, .074, '#d8161c'); o(.040, .300, .054, .058, '#f6c81c');
-    p.marca(.60, .578, .30, .036, N); p.marca(.02, .495, .34, .050, N); p.marca(-.40, .300, .22, .028, N); p.marca(.36, .690, .36, .036, B); p.marca(-1.55, .86, .30, .030, N); p.marca(-.78, .448, .20, .018, '#3aa7d8'); p.marca(1.98, .452, .20, .026, N); p.marca(-1.80, .60, .09, .022, N); p.marca(-1.80, .54, .09, .018, '#4c5157');
+    p.lado([[.935, .615], [.868, .615], [.868, .560], [.900, .526], [.935, .560]], { c: '#f3d21b', r: .3, s: 0 }); const o = (z, y, a, b, c) => p.lado([...Array(18)].map((_, i) => [z + a * Math.cos(i * Math.PI / 9), y + b * Math.sin(i * Math.PI / 9)]), { c, r: .3, s: 0 }); o(.040, .305, .076, .082, N); o(.040, .305, .066, .072, '#f3e02a'); p.lado([[.052, .362], [.008, .298], [.036, .298], [.022, .248], [.072, .316], [.042, .316]], { c: N, r: .3, s: 0 }); /* rayo */
+    p.marca(.02, .495, .34, .050, N); p.marca(-.40, .300, .22, .028, N); p.marca(-1.55, .86, .30, .030, N); p.marca(-.78, .448, .20, .018, '#3aa7d8'); p.marca(1.98, .452, .20, .026, N); p.marca(-1.80, .60, .09, .022, N); p.marca(-1.80, .54, .09, .018, '#4c5157');
     for (const [z, c] of [[.55, B], [.22, '#f3d21b'], [-.10, B]]) p.marca(z, .118, .22, .028, c);
     ['#1d9a55', '#f4f4f0', '#d3161c'].forEach((c, i) => p.forma('T', [[.505 + i * .043, 1.895 - i * .018], [.548 + i * .043, 1.877 - i * .018], [.556 + i * .040, 1.945 - i * .018], [.516 + i * .040, 1.963 - i * .018]], { c, r: .3, s: 0 }));
     for (const [x, z] of [[.33, 2.235], [.50, 2.10]]) p.techo([[x, z], [x + .055, z - .035], [x + .062, z - .018], [x + .007, z + .017]], { c: '#f3c11b', r: .3, s: 0 });
@@ -161,5 +168,25 @@ const LIB = {
     return p;
   },
 };
-export function librea(id, sec, an) { const p = LIB[id](sec); p.suciedad(); return p.texturas(an); }
+// patrocinador de cada coche, rotulado en parabrisas (o techo), costados y morro
+const ROT = {
+  corbeta(p) { const s = 'MALA LECHE'; p.rotulo([0, 0, .505], [1, 0, 0], [0, 0, -1], s, .085, '#fff', ['T'], .60); p.rotuloL(.33, .712, s, .078, .50, '#0d0e10'); p.rotuloL(-.64, .228, s, .070, .48, '#ffc400'); p.rotuloL(-1.27, .806, s, .060, .36, '#0d0e10'); },
+  porron(p) { const s = 'PURA SANGRE'; p.rotulo([0, 0, .125], [1, 0, 0], [0, 0, -1], s, .10, '#101113', ['T'], .74); p.rotuloL(.22, .238, s, .070, .52, '#101113'); const L = { c: '#d0100c', r: .14, p: 1, s: 0 }; /* luz de atrás: una línea fina de lado a lado que se afila en las puntas, y dos rayitas a cada lado */ p.cola([[0, .742], [.30, .740], [.55, .735], [.70, .731], [.80, .728], [.875, .723], [.875, .714], [.80, .717], [.70, .719], [.55, .722], [.30, .726], [0, .728]], L); p.lado([[-2.6, .731], [-2.10, .727], [-1.95, .721], [-1.90, .717], [-1.95, .715], [-2.10, .714], [-2.6, .719]], L); for (const [a, b, y] of [[.47, .585, .703], [.605, .70, .703], [.49, .68, .687]]) p.cola([[a, y + .0045], [b, y + .0035], [b - .008, y - .0045], [a + .008, y - .0045]], { ...L, c: '#ff2a20' }); },
+  ferralla(p) { const s = 'ALTA TENSIÓN'; p.rotulo([0, 0, .625], [1, 0, 0], [0, 0, -1], s, .105, '#14161b', ['T'], .66); p.rotuloL(.25, .588, s, .072, .74, '#14161b'); p.rotulo([0, 0, 1.55], [1, 0, 0], [0, 0, -1], s, .10, '#f4f4f0', ['T'], .56); },
+};
+// detalle de chapa: pasos de rueda con labio y sombra, polvo de freno, remaches, y brillo desigual. Todo se pinta una vez al cargar
+function detalle(p, ch) {
+  const x = p.x, h = p.relieve(), arco = (c, v, z, r, a, b) => { const q = VISTA[v](z, ch.rr); c.beginPath(); c.arc(...q, r * E, a, b); };
+  for (const v of ['I', 'D']) { const [cx, cy, cw, chh] = CAJA[v]; for (const c of [x, h]) { c.save(); c.beginPath(); c.rect(cx, cy, cw, chh); c.clip(); }
+    for (const z of [ch.eje, -ch.eje]) { const R = ch.rr + .045, q = VISTA[v](z, ch.rr);
+      const g = x.createRadialGradient(...q, R * E * .92, ...q, R * E * 1.42); g.addColorStop(0, 'rgba(6,6,8,.50)'); g.addColorStop(.18, 'rgba(6,6,8,.24)'); g.addColorStop(1, 'rgba(6,6,8,0)'); x.fillStyle = g; x.beginPath(); x.arc(...q, R * E * 1.42, 0, 7); x.fill(); // sombra hacia el hueco
+      arco(x, v, z, R + .022, Math.PI, 2 * Math.PI); x.lineWidth = 1.3; x.strokeStyle = 'rgba(255,255,255,.28)'; x.stroke(); arco(x, v, z, R + .029, Math.PI, 2 * Math.PI); x.lineWidth = 2; x.strokeStyle = 'rgba(8,8,10,.34)'; x.stroke(); // labio
+      for (const [w, a] of [[15, .10], [9, .22], [4, .35]]) { arco(h, v, z, R + .028, Math.PI * .98, 2.02 * Math.PI); h.lineWidth = w; h.strokeStyle = `rgba(0,0,0,${a})`; h.stroke(); }
+      for (let i = 1; i < 10; i++) { const a = Math.PI * (1 + i / 10), X = q[0] + Math.cos(a) * (R + .055) * E, Y = q[1] + Math.sin(a) * (R + .055) * E; x.fillStyle = 'rgba(20,21,24,.6)'; x.beginPath(); x.arc(X, Y, 2.1, 0, 7); x.fill(); x.fillStyle = 'rgba(235,238,242,.55)'; x.beginPath(); x.arc(X - .5, Y - .6, .9, 0, 7); x.fill(); h.fillStyle = '#b4b4b4'; h.beginPath(); h.arc(X, Y, 1.8, 0, 7); h.fill(); }
+      const at = v === 'I' ? 1 : -1, B = x.createLinearGradient(q[0] + at * R * E, 0, q[0] + at * (R + .55) * E, 0); B.addColorStop(0, 'rgba(38,31,26,.34)'); B.addColorStop(1, 'rgba(38,31,26,0)'); x.fillStyle = B; x.beginPath(); x.moveTo(q[0] + at * R * .8 * E, q[1] - .16 * E); x.quadraticCurveTo(q[0] + at * (R + .3) * E, q[1] - .05 * E, q[0] + at * (R + .55) * E, q[1] + .10 * E); x.lineTo(q[0] + at * (R + .55) * E, q[1] + .3 * E); x.lineTo(q[0] + at * R * .8 * E, q[1] + .3 * E); x.fill(); // polvo de freno detrás de cada rueda
+    } for (const c of [x, h]) c.restore(); }
+  // brillo desigual: velos de polvo y pasadas de trapo en la rugosidad, sin tocar faros ni pilotos
+  let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, d = p.d; d.save(); d.globalCompositeOperation = 'lighter'; for (let i = 0; i < 260; i++) { const a = r() * W, b = r() * H, w = 30 + r() * 190; d.fillStyle = `rgba(0,${10 + r() * 16 | 0},0,.55)`; d.beginPath(); d.ellipse(a, b, w, 3 + r() * 16, (r() - .5) * .5, 0, 7); d.fill(); } d.restore();
+}
+export function librea(id, sec, an, ch) { const p = LIB[id](sec); ROT[id](p); if (DET) detalle(p, ch); p.suciedad(); return p.texturas(an); }
 export function letrasRueda(id) { const c = document.createElement('canvas'); c.width = 1024; c.height = 64; const x = c.getContext('2d'); x.fillStyle = id === 'ferralla' ? '#f0d91c' : '#fff'; for (const a of [90, 602]) x.fillRect(a, 12, 330, 40); const t = new THREE.CanvasTexture(c); t.wrapS = 1000; t.anisotropy = 8; return t; } // arco de color en el flanco del neumático, sin marca

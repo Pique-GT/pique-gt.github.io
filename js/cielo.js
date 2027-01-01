@@ -1,5 +1,5 @@
 // Cielo HDR procedural (dispersión + nubes fbm + sol). Se captura con PMREM y sirve de HDRI para iluminar y reflejar.
-import { THREE, U, RUIDO, LIGERO } from './base.js?v=53afede2';
+import { THREE, U, RUIDO, LIGERO } from './base.js?v=7aadc33f';
 export const AMBIENTES = {
   tarde: { nombre: 'Atardecer', az: 283, el: 24, sol: [8.2, 5.0, 2.7], cenit: [.12, .27, .62], horiz: [1.12, .74, .50], suelo: [.42, .33, .27], nube: [1.7, 1.05, .72], cob: .52, env: 1.12, noche: 0, mojado: 0, niebla: .0007, vol: .20, expo: 1.0 },
   dia: { nombre: 'Mediodía', az: 152, el: 46, sol: [7.4, 6.7, 5.7], cenit: [.10, .30, .82], horiz: [.74, .92, 1.12], suelo: [.40, .37, .33], nube: [1.55, 1.55, 1.6], cob: .46, env: 1.05, noche: 0, mojado: 0, niebla: .0005, vol: .12, expo: .92 },

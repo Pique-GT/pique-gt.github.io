@@ -1,13 +1,13 @@
 // Todo lo que no es 3D. Los nombres que vienen de otros jugadores se escriben siempre con textContent.
-import { COCHES } from './coches-datos.js?v=53afede2';
-import { AMBIENTES } from './cielo.js?v=53afede2';
-import { WEB } from './web.js?v=53afede2';
-import { limpio } from './online.js?v=53afede2';
-import { CIUDADES } from './ciudades.js?v=53afede2';
+import { COCHES } from './coches-datos.js?v=7aadc33f';
+import { AMBIENTES } from './cielo.js?v=7aadc33f';
+import { WEB } from './web.js?v=7aadc33f';
+import { limpio } from './online.js?v=7aadc33f';
+import { CIUDADES } from './ciudades.js?v=7aadc33f';
 const $ = s => document.querySelector(s), el = (t, txt, cls) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
 export const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s.toFixed(3).padStart(6, '0')}`; };
-// el nombre y, pegado a él, una foto del coche (tools/web/mini.mjs) y la skin con la que ha corrido. Cada coche tiene de momento la suya; cuando haya más, llegará con el tiempo
-const quien = (n, c, s) => { const q = el('span', n + ' ', 'quien'), C = COCHES[c]; if (C) { const m = el('small'), f = el('img'); f.src = `data/mini_${c}.webp`; f.alt = C.corto; f.title = C.corto; f.width = 264; f.height = 95; m.append(f, el('i', s || C.skin)); q.append(m); } return q; };
+// el nombre y, pegado a él, una foto del coche (tools/web/mini.mjs) y su nombre. El patrocinador (skin) solo va pintado en el coche
+const quien = (n, c, s) => { const q = el('span', n + ' ', 'quien'), C = COCHES[c]; if (C) { const m = el('small'), f = el('img'); f.src = `data/mini_${c}.webp`; f.alt = C.corto; f.title = C.corto; f.width = 264; f.height = 95; m.append(f, el('i', C.corto)); q.append(m); } return q; };
 const dif = d => (d < 0 ? '−' : '+') + Math.abs(d).toFixed(3);
 export const MEDALLAS = [['oro', 1, 'El Fitipaldi'], ['plata', 1, 'El Taxista'], ['bronce', 1, 'El Dominguero']]; // los tiempos llegan de data/pilotos.json
 export const medallas = riv => { for (const m of MEDALLAS) m[1] = riv.find(r => r.nombre === m[2]).t; };
@@ -44,7 +44,7 @@ export class UI {
   solo(...v) { for (const s of ['#carga', '#menu', '#hud', '#fin', '#pausa']) $(s).hidden = !v.includes(s); if (!v.includes('#carga')) $('#peli').pause?.(); $('#tactil').hidden = !v.includes('#hud'); this.alPantalla?.(); }
   fuera() { $('#top').hidden = $('#ayuda').hidden = $('#amigos').hidden = true; }
   ciudad(K, C) { document.documentElement.dataset.circ = K.id; this.pon('#lema', K.lema); this.pon('#topTit', `Tiempos en ${K.nombre}`); $('#circ').replaceChildren(...Object.values(C).map(c => { const b = el('button', c.nombre); b.setAttribute('aria-pressed', c === K); b.addEventListener('click', () => this.alCirc(c.id)); return b; })); }
-  menu(J) { this.J = J; this.solo('#menu'); const f = COCHES[J.idc]; this.pon('#coNom', `${f.marca} ${f.modelo}`); this.pon('#coIns', `Inspirado en el ${f.inspira}`); this.pon('#coMot', `${f.motor}, ${f.cv} CV`); this.pon('#coCar', f.caracter); for (const b of $('#amb').children) b.setAttribute('aria-pressed', b.dataset.a === J.amb); this.ayudas(J); this.mio(); this.rivales(); }
+  menu(J) { this.J = J; this.solo('#menu'); const f = COCHES[J.idc]; this.pon('#coNom', `${f.marca} ${f.modelo}`); this.pon('#coMot', `${f.motor}, ${f.cv} CV`); this.pon('#coCar', f.caracter); for (const b of $('#amb').children) b.setAttribute('aria-pressed', b.dataset.a === J.amb); this.ayudas(J); this.mio(); this.rivales(); }
   mio() { const m = this.M.mejor, d = m && this.medalla(m.t); this.pon('#miMejor', m ? [fmt(m.t), d && d[0], this.puesto()].filter(Boolean).join(', ') : 'Sin marca todavía'); }
   ayudas(J) { for (const b of $('#ayu').children) b.setAttribute('aria-pressed', +b.dataset.v === J.ayu); this.pon('#ayuTx', ['Todo lo haces tú: girar, acelerar y frenar.', 'El coche acelera solo. Girar y frenar es cosa tuya, nadie te ayuda.', 'Te guía el volante, frena antes de las curvas y da gas al salir de ellas. En las rectas aceleras tú.'][J.ayu]); }
   giro(r) { const v = this.girar(); $('#modoGiro').hidden = $('#modoPan').hidden = !v; { const q = this.M.ajuste('pant') === 'vert' ? 'vert' : 'hor'; for (const b of $('#pan').children) b.setAttribute('aria-pressed', b.dataset.v === q); this.pon('#panTx', q === 'vert' ? 'Corres con el móvil de pie. Si lo tumbas, se juega tumbado.' : 'Corres con el móvil tumbado. Se ve más calle a los lados.'); } $('#filDir').hidden = $('#notaDir').hidden = v === 'incl'; if (!v) return; $('#filInc').hidden = v !== 'incl'; $('#sinc').value = Math.round(this.sinc() * 100); $('#incV').textContent = $('#sinc').value + ' %'; for (const b of $('#gir').children) b.setAttribute('aria-pressed', b.dataset.v === v); this.pon('#girTx', r === 'no' ? 'Tu móvil no ha dado permiso. Cierra la página del todo, vuelve a entrar y toca Permitir.' : r === 'nada' ? 'Este navegador no deja saber cómo está el móvil. Abre el juego en Safari o en Chrome.' : v === 'incl' ? 'Coge el móvil como un volante. Si bajas el lado izquierdo, gira a la izquierda; si bajas el derecho, a la derecha. Con más sensibilidad hace falta inclinarlo menos.' : 'Se gira con las flechas de la izquierda.'); }
