@@ -161,3 +161,6 @@ textarea{font:inherit;color:inherit;width:100%;border-radius:6px;border:1.5px so
 .vert .marcas .quien{display:block;line-height:1.2}.vert .marcas .quien small{display:block;margin-top:2px}.vert .quien img{width:70px}.vert .quien small i{display:block}
 .boton{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:6px;padding:0 14px;text-decoration:none;text-align:center;cursor:pointer}.boton[aria-disabled=true]{opacity:.5}
 #amiA,#amiB{display:grid;gap:10px}#amiA[hidden],#amiB[hidden]{display:none}#amiTab button{font-weight:700}
+/* jugando de pie: freno de mano encima del gas, y los mandos algo más arriba para que lleguen los pulgares */
+.vert.dedos .bt{bottom:calc(max(18px,var(--sb)) + 26px)}.vert.dedos .bt[data-m=mano]{right:max(20px,calc(var(--sr) + 8px));bottom:calc(max(18px,var(--sb)) + 26px + var(--u)*1.42 + 14px);width:calc(var(--u)*.84)!important;height:calc(var(--u)*.84)!important}
+.vert.dedos #delta{left:auto;right:16px;top:calc(max(12px,env(safe-area-inset-top)) + 136px)}.vert.dedos #aviso{left:calc(50vw - 16px);top:166px;transform:translateX(-50%);width:max-content;max-width:60vw;text-align:center}

@@ -13,37 +13,37 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,700;0,900;1,900&display=swap">
-<link rel="stylesheet" href="css/juego.css?v=5cad6d89">
-<link rel="modulepreload" href="js/lib/three.js?v=5cad6d89">
-<link rel="modulepreload" href="js/lib/gltf.js?v=5cad6d89">
-<link rel="modulepreload" href="js/lib/geometria.js?v=5cad6d89">
-<link rel="modulepreload" href="js/lib/meshopt.js?v=5cad6d89">
-<link rel="modulepreload" href="js/agua.js?v=5cad6d89">
-<link rel="modulepreload" href="js/audio.js?v=5cad6d89">
-<link rel="modulepreload" href="js/base.js?v=5cad6d89">
-<link rel="modulepreload" href="js/cielo.js?v=5cad6d89">
-<link rel="modulepreload" href="js/ciudades.js?v=5cad6d89">
-<link rel="modulepreload" href="js/coches-datos.js?v=5cad6d89">
-<link rel="modulepreload" href="js/escaparate.js?v=5cad6d89">
-<link rel="modulepreload" href="js/fisica.js?v=5cad6d89">
-<link rel="modulepreload" href="js/inclina.js?v=5cad6d89">
-<link rel="modulepreload" href="js/interfaz.js?v=5cad6d89">
-<link rel="modulepreload" href="js/librea.js?v=5cad6d89">
-<link rel="modulepreload" href="js/lotes.js?v=5cad6d89">
-<link rel="modulepreload" href="js/main.js?v=5cad6d89">
-<link rel="modulepreload" href="js/monumental.js?v=5cad6d89">
-<link rel="modulepreload" href="js/motores.js?v=5cad6d89">
-<link rel="modulepreload" href="js/mundo.js?v=5cad6d89">
-<link rel="modulepreload" href="js/nube.js?v=5cad6d89">
-<link rel="modulepreload" href="js/online.js?v=5cad6d89">
-<link rel="modulepreload" href="js/particulas.js?v=5cad6d89">
-<link rel="modulepreload" href="js/post.js?v=5cad6d89">
-<link rel="modulepreload" href="js/publico.js?v=5cad6d89">
-<link rel="modulepreload" href="js/retos.js?v=5cad6d89">
-<link rel="modulepreload" href="js/sombras.js?v=5cad6d89">
-<link rel="modulepreload" href="js/texturas.js?v=5cad6d89">
-<link rel="modulepreload" href="js/vehiculo.js?v=5cad6d89">
-<link rel="modulepreload" href="js/web.js?v=5cad6d89">
+<link rel="stylesheet" href="css/juego.css?v=020ae20a">
+<link rel="modulepreload" href="js/lib/three.js?v=020ae20a">
+<link rel="modulepreload" href="js/lib/gltf.js?v=020ae20a">
+<link rel="modulepreload" href="js/lib/geometria.js?v=020ae20a">
+<link rel="modulepreload" href="js/lib/meshopt.js?v=020ae20a">
+<link rel="modulepreload" href="js/agua.js?v=020ae20a">
+<link rel="modulepreload" href="js/audio.js?v=020ae20a">
+<link rel="modulepreload" href="js/base.js?v=020ae20a">
+<link rel="modulepreload" href="js/cielo.js?v=020ae20a">
+<link rel="modulepreload" href="js/ciudades.js?v=020ae20a">
+<link rel="modulepreload" href="js/coches-datos.js?v=020ae20a">
+<link rel="modulepreload" href="js/escaparate.js?v=020ae20a">
+<link rel="modulepreload" href="js/fisica.js?v=020ae20a">
+<link rel="modulepreload" href="js/inclina.js?v=020ae20a">
+<link rel="modulepreload" href="js/interfaz.js?v=020ae20a">
+<link rel="modulepreload" href="js/librea.js?v=020ae20a">
+<link rel="modulepreload" href="js/lotes.js?v=020ae20a">
+<link rel="modulepreload" href="js/main.js?v=020ae20a">
+<link rel="modulepreload" href="js/monumental.js?v=020ae20a">
+<link rel="modulepreload" href="js/motores.js?v=020ae20a">
+<link rel="modulepreload" href="js/mundo.js?v=020ae20a">
+<link rel="modulepreload" href="js/nube.js?v=020ae20a">
+<link rel="modulepreload" href="js/online.js?v=020ae20a">
+<link rel="modulepreload" href="js/particulas.js?v=020ae20a">
+<link rel="modulepreload" href="js/post.js?v=020ae20a">
+<link rel="modulepreload" href="js/publico.js?v=020ae20a">
+<link rel="modulepreload" href="js/retos.js?v=020ae20a">
+<link rel="modulepreload" href="js/sombras.js?v=020ae20a">
+<link rel="modulepreload" href="js/texturas.js?v=020ae20a">
+<link rel="modulepreload" href="js/vehiculo.js?v=020ae20a">
+<link rel="modulepreload" href="js/web.js?v=020ae20a">
 </head>
 <body>
 <div id="marco">
@@ -125,8 +125,9 @@
 
 <section id="ayuda" class="panel" hidden><div class="caja"><div class="cab"><h2>Ajustes</h2><button class="x" data-cierra aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="ayus"><span id="lAyu">Ayudas</span><div class="grupo" id="ayu" role="group" aria-labelledby="lAyu"><button data-v="2">Completa</button><button data-v="1">Acelerador</button><button data-v="0">Ninguna</button></div><p id="ayuTx" aria-live="polite"></p></div>
+  <div class="ayus" id="modoPan" hidden><span id="lPan">Pantalla al correr</span><div class="grupo" id="pan" role="group" aria-labelledby="lPan"><button data-v="hor">Horizontal</button><button data-v="vert">Vertical</button></div><p id="panTx" aria-live="polite"></p></div>
   <div class="ayus" id="modoGiro" hidden><span id="lGir">Girar</span><div class="grupo" id="gir" role="group" aria-labelledby="lGir"><button data-v="bot">Con botones</button><button data-v="incl">Inclinando el móvil</button></div><label class="campo" id="filInc" hidden><span>Sensibilidad</span><b id="incV">100 %</b><input id="sinc" type="range" min="50" max="200" step="10" value="100" aria-label="Sensibilidad al inclinar el móvil"></label><p id="girTx" aria-live="polite"></p></div>
-  <dl><dt>Teclado</dt><dd>Flechas o WASD. Espacio, freno de mano. R, repetir. C, cámara. P, pausa. M, sonido.</dd><dt>Móvil</dt><dd>Se juega tumbado. A la izquierda giras; a la derecha tienes el gas, el freno y el freno de mano. Con la ayuda Acelerador no hay botón de gas. No hace falta acertar en el botón: vale con tocar cerca.</dd><dt>Freno de mano</dt><dd>Bloquea las ruedas de atrás: gira el volante, dale un toque y el coche se cruza solo hacia dentro de la curva. Al soltarlo se endereza.</dd><dt>Mando</dt><dd>Stick y gatillos. Botón superior, repetir.</dd></dl>
+  <dl><dt>Teclado</dt><dd>Flechas o WASD. Espacio, freno de mano. R, repetir. C, cámara. P, pausa. M, sonido.</dd><dt>Móvil</dt><dd>Se juega tumbado o, si lo eliges en Ajustes, de pie. A la izquierda giras; a la derecha tienes el gas, el freno y el freno de mano. Con la ayuda Acelerador no hay botón de gas. No hace falta acertar en el botón: vale con tocar cerca.</dd><dt>Freno de mano</dt><dd>Bloquea las ruedas de atrás: gira el volante, dale un toque y el coche se cruza solo hacia dentro de la curva. Al soltarlo se endereza.</dd><dt>Mando</dt><dd>Stick y gatillos. Botón superior, repetir.</dd></dl>
   <label class="campo" id="filDir"><span>Dirección</span><b id="sensV">100 %</b><input id="sens" type="range" min="60" max="150" step="10" value="100" aria-label="Sensibilidad de la dirección"></label>
   <p class="nota" id="notaDir">Más alto, gira antes y con más fuerza. Más bajo, más suave. Lo normal es 100 %.</p>
   <label class="campo" id="filCal"><span>Calidad</span><select id="cal"></select></label>
@@ -142,6 +143,6 @@
   <button data-cierra>Cerrar</button></div></section>
 
 </div>
-<script type="module" src="js/main.js?v=5cad6d89"></script>
+<script type="module" src="js/main.js?v=020ae20a"></script>
 </body>
 </html>
