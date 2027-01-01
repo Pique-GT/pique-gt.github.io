@@ -1,24 +1,24 @@
-import { turno } from './lotes.js?v=25627813';
-import { THREE, U, LIGERO, SUBE } from './base.js?v=25627813';
-import { SombraCoche, SombraCiudad } from './sombras.js?v=25627813';
-import { Escaparate } from './escaparate.js?v=25627813';
-import { GLTFLoader } from './lib/gltf.js?v=25627813';
-import { MeshoptDecoder } from './lib/meshopt.js?v=25627813';
-import { COCHES, ORDEN } from './coches-datos.js?v=25627813';
-import { Pista, Coche, Piloto, Ayuda, DT, angulo } from './fisica.js?v=25627813';
-import { setAniso } from './texturas.js?v=25627813';
-import { Cielo, AMBIENTES } from './cielo.js?v=25627813';
-import { Post } from './post.js?v=25627813';
-import { Mundo, materiales } from './mundo.js?v=25627813';
-import { relieve } from './monumental.js?v=25627813';
-import { Espejo } from './agua.js?v=25627813';
-import { Vehiculo, UV } from './vehiculo.js?v=25627813';
-import { Particulas, Goma } from './particulas.js?v=25627813';
-import { Audio, prepara } from './audio.js?v=25627813';
-import { Marcas } from './online.js?v=25627813';
-import { UI, fmt, medallas } from './interfaz.js?v=25627813'; import { INCLINA } from './inclina.js?v=25627813';
-import { CIUDADES } from './ciudades.js?v=25627813';
-import { WEB } from './web.js?v=25627813';
+import { turno } from './lotes.js?v=cf964fae';
+import { THREE, U, LIGERO, SUBE } from './base.js?v=cf964fae';
+import { SombraCoche, SombraCiudad } from './sombras.js?v=cf964fae';
+import { Escaparate } from './escaparate.js?v=cf964fae';
+import { GLTFLoader } from './lib/gltf.js?v=cf964fae';
+import { MeshoptDecoder } from './lib/meshopt.js?v=cf964fae';
+import { COCHES, ORDEN } from './coches-datos.js?v=cf964fae';
+import { Pista, Coche, Piloto, Ayuda, DT, angulo } from './fisica.js?v=cf964fae';
+import { setAniso } from './texturas.js?v=cf964fae';
+import { Cielo, AMBIENTES } from './cielo.js?v=cf964fae';
+import { Post } from './post.js?v=cf964fae';
+import { Mundo, materiales } from './mundo.js?v=cf964fae';
+import { relieve } from './monumental.js?v=cf964fae';
+import { Espejo } from './agua.js?v=cf964fae';
+import { Vehiculo, UV } from './vehiculo.js?v=cf964fae';
+import { Particulas, Goma } from './particulas.js?v=cf964fae';
+import { Audio, prepara, hazArranque } from './audio.js?v=cf964fae';
+import { Marcas } from './online.js?v=cf964fae';
+import { UI, fmt, medallas } from './interfaz.js?v=cf964fae'; import { INCLINA } from './inclina.js?v=cf964fae';
+import { CIUDADES } from './ciudades.js?v=cf964fae';
+import { WEB } from './web.js?v=cf964fae';
 
 const Q = new URLSearchParams(location.search), $ = s => document.querySelector(s), V3 = THREE.Vector3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const tactil = matchMedia('(pointer: coarse)').matches, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,7 +56,7 @@ async function guardado(f, prog) { // de lo guardado en el aparato o, si no est�
 async function limpia() { const c = await cajon(); if (!c) return; const v = new Set(Object.values(FI).map(f => new URL(f[0] + '?h=' + f[2], location.href).href)); for (const q of await c.keys()) if (!v.has(q.url)) c.delete(q); }
 async function trae(url, tipo, peso, prog) {
   const f = ficha(url); if (f) try {
-    if (!f[0].endsWith('.avif') || await puedeAvif()) { const b = await guardado(f, prog); if (!f[0].endsWith('.bin')) return b.buffer; if (!GZ) { const { gunzipSync } = await import('./lib/fflate.js?v=25627813'), u = gunzipSync(b); return tipo === 'json' ? JSON.parse(new TextDecoder().decode(u)) : u.buffer; } /* iPhone sin actualizar: antes bajaba la versión pesada */ const d = new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))); return tipo === 'json' ? await d.json() : await d.arrayBuffer(); }
+    if (!f[0].endsWith('.avif') || await puedeAvif()) { const b = await guardado(f, prog); if (!f[0].endsWith('.bin')) return b.buffer; if (!GZ) { const { gunzipSync } = await import('./lib/fflate.js?v=cf964fae'), u = gunzipSync(b); return tipo === 'json' ? JSON.parse(new TextDecoder().decode(u)) : u.buffer; } /* iPhone sin actualizar: antes bajaba la versión pesada */ const d = new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))); return tipo === 'json' ? await d.json() : await d.arrayBuffer(); }
   } catch (e) { console.warn('copia ligera', url, e); }
   const b = await octetos(url, prog); return tipo === 'png' ? b.buffer : abre(JSON.parse(new TextDecoder().decode(b)), tipo);
 }
@@ -77,7 +77,7 @@ async function carga() {
   if (cubo && !cal.cubo) { cubo.dispose(); cubo = null; UV.uCubo.value = B.negro; UV.uCuboOn.value = 0; } if (cal.cubo && !cubo) { cubo = new THREE.WebGLCubeRenderTarget(cal.cubo > 1 ? 288 : 160, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); B.cc = new THREE.CubeCamera(.6, tactil ? 130 : 260, cubo); B.cc.coordinateSystem = r.coordinateSystem; B.cc.updateCoordinateSystem(); B.cara = 0; UV.uCubo.value = cubo.texture; }
   if (!otra) { B.glb = { corbeta: glb.corvette, ferralla: glb.ferrari, porron: glb.porsche }; B.ch = com[0]; part = new Particulas(esc, cal.id === 'baja' ? 350 : 700); goma = new Goma(esc); { let t = 0; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(postura, tactil ? 140 : 0); }); } /* al abrir un desplegable o el teclado, Safari cambia de tamaño varias veces seguidas: se rehace todo una sola vez */ ui.alPantalla = () => postura(); ui.progreso(.96, 'Sacando los coches'); for (const id of tactil ? [J.idc] : ORDEN) { veh(id); await tic(); } } // en ordenador, los tres listos; en el móvil, solo el elegido: cada uno ocupa unos 90 MB
   J.fase = 'carga'; J.c = null; B.riv = null; goma.limpia(); eligeCoche(J.idc); ambiente(J.amb); postura(true); ui.progreso(.98, 'Calentando neumáticos'); await tic();
-  for (const c of mundo.cintas) c.pon(0, true); ponMenu(); await calienta(); for (const c of mundo.cintas) c.pon(0, true); fina(true); ponMenu(); cuadro(performance.now(), true); mideMenu(); await tic(); ui.progreso(1, ''); ui.ciudad(K, CIUDADES); J.fase = 'menu'; vivo(1); B.corte = true; B.tapado = false; ult = performance.now(); ui.menu(J); verFps(FP.on); if (otra) return; if (vida.baja) ui.aviso(`El juego se ha cerrado solo${vida.c ? ' al cargar' : ' dos veces'}: he puesto la calidad en ${vida.baja === 'media' ? 'Media' : 'Baja'}. Puedes cambiarla en Ajustes.`); setTimeout(limpia, 4000); (async () => { for (const c of [J.f, ...ORDEN.map(i => COCHES[i])]) await prepara(c); })(); if (!Q.has('fijo')) await refresco();
+  for (const c of mundo.cintas) c.pon(0, true); ponMenu(); await calienta(); for (const c of mundo.cintas) c.pon(0, true); fina(true); ponMenu(); cuadro(performance.now(), true); mideMenu(); await tic(); ui.progreso(1, ''); ui.ciudad(K, CIUDADES); J.fase = 'menu'; vivo(1); B.corte = true; B.tapado = false; ult = performance.now(); ui.menu(J); verFps(FP.on); if (otra) return; if (vida.baja) ui.aviso(`El juego se ha cerrado solo${vida.c ? ' al cargar' : ' dos veces'}: he puesto la calidad en ${vida.baja === 'media' ? 'Media' : 'Baja'}. Puedes cambiarla en Ajustes.`); setTimeout(limpia, 4000); (async () => { for (const i of ORDEN) hazArranque(COCHES[i].sonido.tipo); for (const c of [J.f, ...ORDEN.map(i => COCHES[i])]) await prepara(c); })(); if (!Q.has('fijo')) await refresco();
   r.setAnimationLoop(cuadro); window.__J = { SO, escalera, esc, ui, mitad(f) { escala = f; tam(); }, J, D, adapta, repone, fraccion, get pista() { return pista; }, libre(l) { B.libre = l; }, cuadro, espejo, piloto: n => new Piloto(pista, linea, n), corta() { B.corte = true; }, sitio(s, d) { B.sm = s; B.dm = d; ponMenu(); }, gira(o) { B.or = o; B.corte = true; B.barra = 9; }, sinpinta(dt) { acu += dt; while (acu >= DT) { paso(); acu -= DT; } U.uT.value += dt; }, get coche() { return J.c; }, get mundo() { return mundo; }, cam, post, r, cielo, manos, corre, menu, cambia, get cal() { return cal; }, B, ambiente, eligeCoche, set mano(v) { B.fijo = v; }, nivel, RT, ritmo, verFps, camara, limita, get linea() { return linea; }, dedos, postura, get info() { return r.info.render; }, ponEn(s, v = 40) { J.c.reset(s, v, linea.d[pista.w(Math.floor(s / pista.ds))]); B.cc0 = true; } };
 }
 function arranca() { // lo que se crea una sola vez
@@ -334,5 +334,5 @@ for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) zt.addEven
 { let px = null; const l = $('#lienzo'); l.addEventListener('pointerdown', e => { if (J.fase === 'menu') { px = e.clientX; B.ar = 1; l.setPointerCapture(e.pointerId); } }); l.addEventListener('pointermove', e => { if (px !== null) { B.or -= (e.clientX - px) * .008; px = e.clientX; } }); for (const n of ['pointerup', 'pointercancel']) l.addEventListener(n, () => { px = null; B.ar = 0; }); }
 if (tactil) B.tac = true; postura(); INCLINA.prepara(() => girado);
 Object.assign(ui, { alPant: v => { M.ajuste('pant', v); dedos.clear(); toca(); postura(); }, alCorrer: corre, alCoche: d => { eligeCoche(ORDEN[(ORDEN.indexOf(J.idc) + d + 3) % 3]); ui.menu(J); au.arranca(J.f).catch(() => 0); }, alAmb: a => { ambiente(a); ui.menu(J); }, alAyuda: v => { J.ayu = v; M.ajuste('asist', v); postura(); ui.ayudas(J); }, alFps: v => verFps(v), fps: () => FP.on, grafica: () => { if (tactil) return ''; const g = r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), t = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''), n = (t.match(/ANGLE \([^,]*, ([^,(]*(?:\([^)]*\))?[^,(]*)/)?.[1] || t).replace(/Direct3D.*|ANGLE Metal Renderer: |\(R\)|\(TM\)|\(0x.*/g, '').trim().slice(0, 60); return !n ? '' : /swiftshader|basic render|llvmpipe|software/i.test(t) ? 'Tu navegador está dibujando sin la tarjeta gráfica y por eso va lento. Activa la aceleración por hardware en sus ajustes.' : `Gráfica en uso: ${n}.` + (/intel|uhd|iris|radeon graphics|radeon\(tm\) graphics|vega/i.test(t) && !/arc/i.test(t) ? ' Es la integrada. Si tu ordenador tiene otra más potente, en Windows: Configuración, Pantalla, Gráficos, elige tu navegador y ponlo en Alto rendimiento.' : ''); }, alFpsq: eligeFps, alSens: v => { M.ajuste('sens', v); B.sens = v; }, sens: () => clamp(+M.ajuste('sens') || 1, .6, 1.5), sinc: () => clamp(+M.ajuste('sinc') || 1, .5, 2), alSinc: v => { M.ajuste('sinc', v); B.sinc = v; }, girar: () => !tactil || !INCLINA.hay ? null : M.ajuste('girar') === 'incl' ? 'incl' : 'bot', alGirar: async v => { if (v === 'bot') { M.ajuste('girar', 'bot'); return 'bot'; } const r = await INCLINA.prueba(); if (r === 'si') M.ajuste('girar', 'incl'); return r; }, fpsq: () => { const p = RT.pant && !RT.cap ? Math.round(RT.pant) : 0, no = f => p && p < f * .93 ? ` (tu pantalla llega a ${p > 50 && p < 63 ? 60 : p})` : ''; return { v: M.ajuste('fpsq') || 0, op: tactil ? [[0, '60 FPS (recomendado)'], [30, '30 FPS, gasta menos batería'], [120, '120 FPS' + no(120)]] : [[0, 'Máximo (recomendado)'], [30, '30 FPS'], [60, '60 FPS'], [120, '120 FPS' + no(120)]] }; }, alRetar: v => { B.riv = null; J.rival = v; M.ajuste('rival', v); corre(); }, alRival: v => { J.rival = v; M.ajuste('rival', v); }, alPausa: pausa, alMenu: menu, alCam: camSig, alSon: sonido, alCirc: v => { if (v !== K.id) { M.ajuste('circ', v); MOVIL ? denuevo() : cambia(v); } }, alCal: v => { M.ajuste('cal', v); if (v === cal.id) return; if (v === 'ultra' || cal.id === 'ultra' || J.fase !== 'menu') return location.reload(); ui.fuera(); MOVIL ? denuevo() : cambia(K.id, v); }, cal: cal.id, cals: tactil ? [['alta', 'Máxima'], ['media', 'Media'], ['baja', 'Baja']] : [['ultra', 'Ultra'], ['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']] });
-{ const b = document.querySelector('#medir'), x = document.querySelector('#medirTx'); if (b) b.addEventListener('click', async () => { if (J.fase !== 'menu') return; const { prueba } = await import('./prueba.js?v=25627813'); document.querySelector('#ayuda').hidden = true; const av = document.createElement('div'); av.className = 'midiendo'; document.body.append(av); const di = t => { av.textContent = t; }; di('Midiendo…'); try { await prueba(window.__J, di, o => M.fluidez?.('prueba', o)); x.textContent = 'Medido y guardado. Gracias.'; } catch (e) { x.textContent = 'No se ha podido medir: ' + e.message; } av.remove(); x.hidden = false; escala = 1; tam(); J.sinSombra = 0; r.setAnimationLoop(cuadro); menu(); document.querySelector('#ayuda').hidden = false; }); }
+{ const b = document.querySelector('#medir'), x = document.querySelector('#medirTx'); if (b) b.addEventListener('click', async () => { if (J.fase !== 'menu') return; const { prueba } = await import('./prueba.js?v=cf964fae'); document.querySelector('#ayuda').hidden = true; const av = document.createElement('div'); av.className = 'midiendo'; document.body.append(av); const di = t => { av.textContent = t; }; di('Midiendo…'); try { await prueba(window.__J, di, o => M.fluidez?.('prueba', o)); x.textContent = 'Medido y guardado. Gracias.'; } catch (e) { x.textContent = 'No se ha podido medir: ' + e.message; } av.remove(); x.hidden = false; escala = 1; tam(); J.sinSombra = 0; r.setAnimationLoop(cuadro); menu(); document.querySelector('#ayuda').hidden = false; }); }
 if (vida.c) $('#peli').poster = `data/peli_${K.id}.jpg`; else ui.peli(K.id); /* si la última vez se cerró cargando, sin vídeo: todo para el juego */ carga().catch(e => { console.error(e); ui.error(e); });
