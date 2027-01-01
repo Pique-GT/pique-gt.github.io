@@ -149,3 +149,5 @@ dt{font-weight:700}dd{margin:0 0 6px;color:var(--gris)}#ayuda p{font-size:15px;c
 textarea{font:inherit;color:inherit;width:100%;border-radius:6px;border:1.5px solid var(--tinta);background:#fff;padding:8px 12px;resize:none;-webkit-user-select:text;user-select:text;font-size:16px}button:disabled{opacity:.45;cursor:default}
 .hoja .pie{gap:6px}.hoja .pie button{padding:0 4px}#fin .pie button{padding:0 6px;font-size:16px}
 .bajo #fin .caja{max-height:100%;overflow:auto;scrollbar-width:none;padding-bottom:10px}.bajo #otra{position:sticky;bottom:0;z-index:1;box-shadow:0 14px 0 4px var(--esm)}
+
+.bajo #fin.pideNombre #finSec,.bajo #fin.pideNombre #finMed,.bajo #fin.pideNombre #finDif,.bajo #fin.pideNombre #finPue{display:none}

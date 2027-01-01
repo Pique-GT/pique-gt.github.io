@@ -5,6 +5,10 @@ const CL = 'pique-gt:madrid:4', PERFIL = ['apodo', 'coche', 'amb', 'asist', 'cir
 const lee = () => { try { const o = JSON.parse(localStorage.getItem(CL)); if (o) { for (const k of ['mejor6', 'mejorSev4', 'mejor5', 'mejorSev3']) delete o[k]; /* con las físicas nuevas, los tiempos de antes no valen */ return o; } for (const k of ['pique-gt:madrid:3', 'pique-gt:madrid:2', 'pique-gt:madrid:1', 'pique-gt:madrid', 'pique-gt']) { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && v.apodo) return { apodo: v.apodo }; } return {}; } catch { return {}; } };
 const graba = o => { try { localStorage.setItem(CL, JSON.stringify(o)); } catch { /* modo privado: solo dura la visita */ } };
 const vale = v => v && Number.isFinite(v.t) && v.t > 45 && v.t < 900 && Array.isArray(v.sec) && Array.isArray(v.g) && v.g.every(Number.isFinite);
+// un nombre = un jugador: se compara sin mayúsculas ni espacios. La base no admite . # $ / [ ]
+const llaveDe = a => String(a || '').toLowerCase().replaceAll(' ', '');
+export const limpio = v => String(v || '').replace(/[.#$\/\[\]\x00-\x1f\x7f]/g, '').trim().replace(/\s+/g, ' ').slice(0, 14).replace(/[\ud800-\udbff]$/, '').trim();
+const mejorDe = o => Object.values(o || {}).filter(Boolean).reduce((a, b) => !a || b.t < a.t ? b : a, null);
 export class Marcas {
   constructor(q) { this.d = lee(); this.nueva = !Object.keys(this.d).length; this.top = []; this.estado = 'cargando'; this.pon(q || this.d.circ); this.conecta(); }
   pon(id) { const K = this.K = laCiudad(id); this.d[K.mejor] ||= {}; }
@@ -17,6 +21,37 @@ export class Marcas {
   get yo() { return this.d.yo ||= Array.from({ length: 8 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.random() * 32 | 0]).join(''); }
   // quien no ha puesto apodo también cuenta: sale como Piloto y un número hasta que se ponga uno
   nombre() { if (!this.apodo) { this.d.auto = true; this.d.apodo = 'Piloto ' + (1000 + Math.random() * 9000 | 0); graba(this.d); this.perfil(); } return this.d.apodo; }
+  // ---- nombre único (web propia). nombres/<nombre> dice de quién es; cada jugador tiene una clave para recuperarlo desde otro móvil o si el navegador borra lo guardado
+  get clave() { if (!this.d.clave) { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; this.d.clave = [...crypto.getRandomValues(new Uint8Array(8))].map(n => A[n & 31]).join(''); graba(this.d); } return this.d.clave; }
+  // uno detrás de otro: guardar un tiempo y cambiar de nombre no se pueden cruzar
+  async turno(f) { const a = this.fila; let s; this.fila = new Promise(r => { s = r; }); await a; try { return await f(); } finally { s(); } }
+  async dueno(n) { try { return (await this.db.doc('nombres/' + llaveDe(n) + '/uid').get()).data() ?? null; } catch (e) { if (e.st === 401) return undefined; /* reglas sin nombres todavía */ throw e; } }
+  // 'si' ya era mío, 'nuevo' acaba de ser mío, 'no' es de otro, 'sin' la base aún no lleva nombres
+  async reserva(n, clave) {
+    const d = await this.dueno(n); if (d === undefined) return 'sin'; if (d === this.id && this.d.clave) return 'si'; const o = { uid: this.id, clave: clave || this.clave };
+    for (let i = 0; i < 2; i++) try { await this.entra(); await this.db.doc('nombres/' + llaveDe(n)).set(o); if (clave) { this.d.clave = clave; graba(this.d); } return d === this.id ? 'si' : 'nuevo'; } catch (e) { if (e.st !== 401) throw e; }
+    return 'no';
+  }
+  async escribe(K, v) { await this.db.doc(K.fantasmas + '/' + this.id).set({ coche: v.coche, t: v.t, sec: v.sec, g: v.g }); await this.db.doc(K.ranking + '/' + this.id).set({ apodo: this.nombre().slice(0, 14), coche: v.coche, t: v.t, sec: v.sec, dia: new Date().toISOString().slice(0, 10) }); }
+  // al hacerse con un nombre, los tiempos que ya tenía en la clasificación pasan a este jugador y queda una sola fila por circuito
+  async adopta() {
+    const k = llaveDe(this.apodo), fuera = []; for (const K of Object.values(CIUDADES)) { const s = await this.db.collection(K.ranking).get(); for (const x of s.docs) { const r = x.data(); if (x.id === this.id || llaveDe(r.apodo) !== k) continue; const f = await this.db.doc(K.fantasmas + '/' + x.id).get(), v = f.exists && f.data(); if (!vale(v) || v.t > r.t + .0005) continue; const o = this.d[K.mejor] ||= {}; if (!o[v.coche] || v.t < o[v.coche].t) { o[v.coche] = { coche: v.coche, t: v.t, sec: [...v.sec], g: [...v.g] }; this.nube(K.mejor, o[v.coche]); } fuera.push(K.ranking + '/' + x.id); } } graba(this.d);
+    await this.filas(); for (const p of fuera) await this.db.doc(p).delete().catch(() => 0); if (fuera.length) this.avisa();
+  }
+  async filas() { for (const K of Object.values(CIUDADES)) { const m = mejorDe(this.d[K.mejor]); if (m) await this.escribe(K, m); } }
+  // antes de apuntar un tiempo, el nombre tiene que ser suyo. Si resulta ser de otro, sale como Piloto y se le pide uno nuevo
+  async asegura() {
+    if (!this.web || this.sinNombres) return; for (let i = 0; i < 4; i++) { const n = this.nombre(), l = limpio(n); if (l && l !== n) { this.d.apodo = l; graba(this.d); } if (this.mio === llaveDe(this.apodo)) return; const r = l ? await this.reserva(l) : 'no'; if (r === 'sin') { this.sinNombres = true; return; } if (r !== 'no') { this.mio = llaveDe(l); if (r === 'nuevo') await this.adopta(); return; } if (!this.d.auto) this.quitado = n; this.d.apodo = ''; this.nombre(); this.avisa(); }
+  }
+  // lo que escribe el jugador. Devuelve 'si', 'no' (es de otro) o 'red'
+  async ponNombre(v, clave) {
+    v = limpio(v); if (!v) return 'si'; if (!this.web) { this.apodo = v; if (this.mejor) this.sube(this.mejor); return 'si'; }
+    try {
+      if (!this.id && !clave) { const d = await this.dueno(v); if (d) return 'no'; this.apodo = v; return 'si'; } // se registra al acabar la primera vuelta
+      if (!this.id) { this.id = await this.entra(); this.recupera(); }
+      return await this.turno(async () => { const antes = this.mio, r = await this.reserva(v, clave); if (r === 'no') return r; this.apodo = v; this.quitado = null; if (r === 'sin') { await this.filas(); return 'si'; } this.mio = llaveDe(v); if (r === 'nuevo') await this.adopta(); else await this.filas(); if (antes && antes !== this.mio) await this.db.doc('nombres/' + antes).delete().catch(() => 0); this.avisa(); return 'si'; });
+    } catch { return 'red'; }
+  }
   get amigos() { return this.d.amigos ||= {}; }
   reto() { const v = this.mejor; return v ? { txt: escribe({ circ: this.K.id, serie: this.K.mejor, id: this.yo, apodo: this.nombre(), v }), t: v.t } : null; }
   recibe(txt) {
@@ -40,10 +75,10 @@ export class Marcas {
   async mundial() { const w = await import('./nube.js'); if (!w.hay) { this.estado = 'local'; return this.avisa(); } this.web = true; this.db = w.db; this.entra = w.entra; this.id = w.quien(); this.puede = null; this.escucha(); if (this.id) this.recupera(); }
   escucha() {
     this.deja?.(); this.estado = 'cargando'; const K = this.K, t = setTimeout(() => { if (this.estado === 'cargando' && this.K === K) { this.estado = 'local'; this.avisa(); } }, 10000);
-    this.deja = this.db.collection(K.ranking).orderBy('t').limit(100).onSnapshot(s => { if (this.K !== K) return; clearTimeout(t); this.estado = 'online'; this.top = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => typeof x.t === 'number' && x.t > 45 && x.t < 900); this.avisa(); const m = this.mejor, yo = this.top.find(x => x.id === this.id); if (!s.metadata?.fromCache && m && !this.puesta && (!yo || m.t < yo.t - .0005)) this.sube(m); }, () => { if (this.K !== K) return; clearTimeout(t); this.estado = 'local'; this.avisa(); });
+    this.deja = this.db.collection(K.ranking).orderBy('t').limit(100).onSnapshot(s => { if (this.K !== K) return; clearTimeout(t); this.estado = 'online'; const T = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => typeof x.t === 'number' && x.t > 45 && x.t < 900), yo = T.find(x => x.id === this.id), V = new Map(); if (this.web) { for (const x of T) { const k = llaveDe(x.apodo), a = V.get(k); if (!a) V.set(k, { ...x }); else if (x.id === this.id) a.id = x.id; } } this.top = this.web ? [...V.values()] : T; this.avisa(); const m = this.mejor; if (!s.metadata?.fromCache && m && !this.puesta && (!yo || m.t < yo.t - .0005)) this.sube(m); }, () => { if (this.K !== K) return; clearTimeout(t); this.estado = 'local'; this.avisa(); });
   }
   avisa() { this.alCambiar && this.alCambiar(); }
-  async sube(v) { if (!this.db || this.puede === false || this.fallos > 4) return; if (!this.id && this.entra && !this.puesta) { this.puesta = true; try { this.id = await this.entra(); this.recupera(); } catch { this.fallos = (this.fallos || 0) + 1; } this.puesta = false; if (this.cola) { v = this.cola; this.cola = null; } } if (!this.id) return; if (this.puesta) { this.cola = v; return; } this.puesta = true; const K = this.K; try { await this.db.doc(K.fantasmas + '/' + this.id).set({ coche: v.coche, t: v.t, sec: v.sec, g: v.g }); await this.db.doc(K.ranking + '/' + this.id).set({ apodo: this.nombre().slice(0, 14), coche: v.coche, t: v.t, sec: v.sec, dia: new Date().toISOString().slice(0, 10) }); this.fallos = 0; } catch { if (this.web) this.fallos = (this.fallos || 0) + 1; /* sin cobertura: se reintenta solo */ else this.puede = false; this.avisa(); } this.puesta = false; if (this.cola) { const c = this.cola; this.cola = null; if (this.K === K) this.sube(c); } }
+  async sube(v) { if (!this.db || this.puede === false || this.fallos > 4) return; if (!this.id && this.entra && !this.puesta) { this.puesta = true; try { this.id = await this.entra(); this.recupera(); } catch { this.fallos = (this.fallos || 0) + 1; } this.puesta = false; if (this.cola) { v = this.cola; this.cola = null; } } if (!this.id) return; if (this.puesta) { this.cola = v; return; } this.puesta = true; const K = this.K; try { await this.turno(async () => { await this.asegura(); await this.escribe(K, mejorDe(this.d[K.mejor]) || v); }); this.fallos = 0; } catch { this.mio = null; if (this.web) this.fallos = (this.fallos || 0) + 1; /* sin cobertura: se reintenta solo */ else this.puede = false; this.avisa(); } this.puesta = false; if (this.cola) { const c = this.cola; this.cola = null; if (this.K === K) this.sube(c); } }
   async fantasma(id) { try { const s = await this.db.doc(this.K.fantasmas + '/' + id).get(); if (!s.exists) return null; const f = s.data(); return Array.isArray(f.g) && f.g.length > 300 && f.g.every(Number.isFinite) ? f : null; } catch { return null; } }
   // ---- progreso propio: data/users/<yo>/ solo lo ve cada cual
   caja(n) { return this.db && this.id && !this.sinNube ? this.db.doc(`data/users/${this.id}/${n}`) : null; }
@@ -55,8 +90,8 @@ export class Marcas {
     if (!this.id) return; try {
       const s = await this.db.collection(`data/users/${this.id}`).get(), D = s.docs.map(d => ({ id: d.id, ...d.data() })), claves = new Set(Object.values(CIUDADES).map(c => c.mejor)), visto = {};
       for (const x of D) if (claves.has(x.clave) && vale(x)) { visto[x.clave + x.coche] = x.t; const a = (this.d[x.clave] ||= {})[x.coche]; if (!a || x.t < a.t) this.d[x.clave][x.coche] = { coche: x.coche, t: x.t, sec: [...x.sec], g: [...x.g] }; }
-      const p = D.find(x => x.id === 'perfil'); if (p) { this.d.vueltas = Math.max(this.d.vueltas || 0, p.vueltas | 0); if (!this.d.apodo && typeof p.apodo === 'string') this.d.apodo = p.apodo.slice(0, 14); if (typeof p.yo === 'string' && /^[a-z0-9]{4,12}$/.test(p.yo)) this.d.yo = p.yo; if (Array.isArray(p.sigo)) for (const i of p.sigo) if (typeof i === 'string') (this.d.sigo ||= {})[i] = 1; }
-      for (const x of D) if (typeof x.amigo === 'string' && /^[a-z0-9]{4,12}$/.test(x.amigo) && x.v && typeof x.v === 'object') { const A = this.amigos[x.amigo] ||= { apodo: String(x.apodo || 'Alguien').slice(0, 14), v: {} }; for (const [c, v] of Object.entries(x.v)) if (CIUDADES[c] && v && typeof v.reto === 'string' && Number.isFinite(v.t) && (!A.v[c] || v.t < A.v[c].t)) A.v[c] = { ...v }; } graba(this.d); if (!s.metadata?.fromCache) { this.leida = true; for (const k of claves) for (const v of Object.values(this.d[k] || {})) if (v && !(visto[k + v.coche] <= v.t)) await this.nube(k, v); this.perfil(); } this.avisa();
+      const p = D.find(x => x.id === 'perfil'); if (p) { this.d.vueltas = Math.max(this.d.vueltas || 0, p.vueltas | 0); if ((!this.d.apodo || this.d.auto) && typeof p.apodo === 'string' && p.apodo && !/^Piloto \d{4}$/.test(p.apodo)) { this.d.apodo = p.apodo.slice(0, 14); this.d.auto = false; } if (typeof p.yo === 'string' && /^[a-z0-9]{4,12}$/.test(p.yo)) this.d.yo = p.yo; if (Array.isArray(p.sigo)) for (const i of p.sigo) if (typeof i === 'string') (this.d.sigo ||= {})[i] = 1; }
+      for (const x of D) if (typeof x.amigo === 'string' && /^[a-z0-9]{4,12}$/.test(x.amigo) && x.v && typeof x.v === 'object') { const A = this.amigos[x.amigo] ||= { apodo: String(x.apodo || 'Alguien').slice(0, 14), v: {} }; for (const [c, v] of Object.entries(x.v)) if (CIUDADES[c] && v && typeof v.reto === 'string' && Number.isFinite(v.t) && (!A.v[c] || v.t < A.v[c].t)) A.v[c] = { ...v }; } graba(this.d); if (!s.metadata?.fromCache) { this.leida = true; for (const k of claves) for (const v of Object.values(this.d[k] || {})) if (v && !(visto[k + v.coche] <= v.t)) await this.nube(k, v); this.perfil(); } if (this.web && [...claves].some(k => mejorDe(this.d[k]))) this.turno(() => this.asegura()).catch(() => 0); this.avisa();
     } catch { this.sinNube = true; }
   }
 }

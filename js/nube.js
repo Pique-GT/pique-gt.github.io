@@ -14,7 +14,7 @@ async function renueva() {
 }
 export async function entra() { if (!pase?.tk || !(Date.now() < pase.fin)) await (pide ||= renueva().finally(() => { pide = null; })); return pase.uid; }
 // las rutas del juego → las de la base: 'data/users/yo/x' → 'usuarios/yo/x'; 'ranking7/yo' → 'ranking/ranking7/yo'
-const ruta = p => p.startsWith('data/users/') ? 'usuarios/' + p.slice(11) : (p.startsWith('fantasmas') ? 'fantasmas/' : 'ranking/') + p;
+const ruta = p => p.startsWith('nombres/') ? p : p.startsWith('data/users/') ? 'usuarios/' + p.slice(11) : (p.startsWith('fantasmas') ? 'fantasmas/' : 'ranking/') + p;
 const url = (p, q) => `${WEB.databaseURL.replace(/\/$/, '')}/${ruta(p).split('/').map(encodeURIComponent).join('/')}.json${q && q.length ? '?' + q.join('&') : ''}`, propia = p => p.startsWith('data/users/');
 // la vuelta del fantasma viaja como un texto corto en vez de miles de casillas
 const mete = o => Array.isArray(o.g) ? { ...o, g: o.g.join(',') } : o, saca = o => o && typeof o.g === 'string' ? { ...o, g: o.g.split(',').map(Number) } : o;

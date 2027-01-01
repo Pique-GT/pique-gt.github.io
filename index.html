@@ -99,6 +99,7 @@
 <section id="fin" class="panel" hidden>
   <div class="caja"><p id="finTit"></p><strong id="finT"></strong><p id="finDif"></p><ol id="finSec"></ol><p id="finMed"></p><p id="finPue" hidden></p>
     <label id="finApo" hidden><span>Pon tu apodo para salir en la clasificación</span><input id="apodo" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Tu apodo"></label>
+    <label class="campo" hidden><span>Clave</span><input id="clave1" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH"></label>
     <button id="otra" class="principal">Otra vuelta</button><div class="pie"><button id="finMenu">Cambiar coche</button><button id="finTop">Tiempos</button><button id="finRet">Retar amigo</button></div></div>
 </section>
 
@@ -125,6 +126,8 @@
   <label class="campo"><span>Fluidez</span><select id="fpsq"></select></label>
   <label class="campo"><span>Contador</span><select id="verFps"><option value="0">Oculto</option><option value="1">Ver FPS en pantalla</option></select></label>
   <label class="campo"><span>Apodo</span><input id="apodo2" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Tu apodo"></label>
+  <label class="campo" hidden><span>Clave</span><input id="clave2" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH"></label>
+  <p class="nota" id="claveTx" role="status"></p>
   <h2>Créditos</h2><p>Calles, edificios y arbolado: © colaboradores de OpenStreetMap (ODbL) y Overture Maps Foundation. Relieve: Terrain Tiles (Mapzen, AWS Open Data). Coches y marcas de parodia, sin relación con ningún fabricante.</p>
   <button data-cierra>Cerrar</button></div></section>
 
