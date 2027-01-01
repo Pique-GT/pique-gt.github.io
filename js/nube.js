@@ -1,6 +1,6 @@
 // Ranking mundial de la web propia. Hace lo mismo que la base de claude.ai (doc, collection…) pero contra una base Firebase Realtime Database, sin librerías.
 // La clave web de Firebase no es secreta: lo que protege los datos son las reglas (tools/web/reglas.json).
-import { WEB } from './web.js?v=4c5ad772';
+import { WEB } from './web.js?v=7045fcd2';
 const CL = 'pique-gt:pase', ID = WEB?.id || 'https://identitytoolkit.googleapis.com/v1', TK = WEB?.tk || 'https://securetoken.googleapis.com/v1';
 export const hay = !!(WEB && WEB.apiKey && WEB.databaseURL);
 const lee = () => { try { return JSON.parse(localStorage.getItem(CL)) || null; } catch { return null; } };
@@ -32,6 +32,9 @@ export const db = {
   }),
   collection: c => ({
     async get() { const o = await manda(url(c, await llave(propia(c)))); return { docs: Object.entries(o || {}).map(([k, v]) => uno(k, v)), metadata: { fromCache: false } }; },
+    // cuántos hay en total: la base manda solo la lista de ids, no los tiempos
+    async ids() { return Object.keys(await manda(url(c, ['shallow=true'])) || {}); },
+    async entre(k, a, b, n) { const o = await manda(url(c, [`orderBy=${encodeURIComponent(JSON.stringify(k))}`, 'startAt=' + a, 'endAt=' + b, 'limitToFirst=' + n])); return Object.entries(o || {}).filter(([, v]) => v && typeof v === 'object').map(([id, v]) => ({ id, ...v })).sort((x, y) => x[k] - y[k]); },
     orderBy: k => ({ limit: n => ({ onSnapshot(bien, mal) {
       let vivo = true, visto = false; const f = async () => { try { const o = await manda(url(c, [`orderBy=${encodeURIComponent(JSON.stringify(k))}`, 'limitToFirst=' + n])); if (!vivo) return; visto = true; bien({ docs: Object.entries(o || {}).filter(([, v]) => v && typeof v === 'object').sort((a, b) => a[1][k] - b[1][k]).map(([i, v]) => uno(i, v)), metadata: { fromCache: false } }); } catch (e) { if (vivo && !visto) mal(e); } };
       pinta.add(f); f(); return () => { vivo = false; pinta.delete(f); };

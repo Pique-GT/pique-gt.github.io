@@ -1,6 +1,6 @@
 // Tiempos: siempre en este dispositivo; en la web propia, además, ranking mundial (js/nube.js); con sesión en claude.ai, progreso propio en la nube (te sigue a otro móvil u ordenador) y clasificación compartida.
-import { laCiudad, CIUDADES } from './ciudades.js?v=4c5ad772';
-import { escribe, interpreta } from './retos.js?v=4c5ad772';
+import { laCiudad, CIUDADES } from './ciudades.js?v=7045fcd2';
+import { escribe, interpreta } from './retos.js?v=7045fcd2';
 const CL = 'pique-gt:madrid:4', PERFIL = ['apodo', 'coche', 'amb', 'asist', 'circ', 'cam'];
 const lee = () => { try { const o = JSON.parse(localStorage.getItem(CL)); if (o) { for (const k of ['mejor6', 'mejorSev4', 'mejor5', 'mejorSev3']) delete o[k]; /* con las físicas nuevas, los tiempos de antes no valen */ return o; } for (const k of ['pique-gt:madrid:3', 'pique-gt:madrid:2', 'pique-gt:madrid:1', 'pique-gt:madrid', 'pique-gt']) { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && v.apodo) return { apodo: v.apodo }; } return {}; } catch { return {}; } };
 const graba = o => { try { localStorage.setItem(CL, JSON.stringify(o)); } catch { /* modo privado: solo dura la visita */ } };
@@ -89,8 +89,19 @@ export class Marcas {
   deAmigo(id) { const a = this.amigos[id], v = a?.v[this.K.id], o = v && interpreta(v.reto); return o ? { ...o.v, nombre: String(a.apodo || 'Alguien').slice(0, 14) } : null; }
   async amigoNube(id) { const a = this.amigos[id]; try { await this.caja('amigo-' + id)?.set({ amigo: id, apodo: a.apodo, v: a.v }); } catch { /* se queda en este dispositivo */ } }
   // puesto propio en la clasificación compartida y a quién se tiene justo delante
-  puesto() { const m = this.mejor; if (this.estado !== 'online' || !m) return null; const O = this.top.filter(x => x.id !== this.id), d = O.filter(x => x.t < m.t); return { n: d.length + 1, de: O.length + 1, dentro: this.top.some(x => x.id === this.id), delante: d[d.length - 1] || null, lleno: this.top.length >= 100 }; }
-  guarda(v) { const a = this.d[this.K.mejor][v.coche]; const rec = !this.mejor || v.t < this.mejor.t; if (!a || v.t < a.t) { this.d[this.K.mejor][v.coche] = v; graba(this.d); this.nube(this.K.mejor, v); } this.d.vueltas = (this.d.vueltas || 0) + 1; graba(this.d); this.perfil(); if (rec) this.sube(v); return rec; }
+  // puesto entre todos los jugadores, no solo entre los 200 de la tabla. de: null mientras no se sabe el total
+  puesto() {
+    const m = this.mejor; if (this.estado !== 'online' || !m) return null; const O = this.top.filter(x => x.id !== this.id), d = O.filter(x => x.t < m.t), dentro = this.top.some(x => x.id === this.id);
+    if (!this.corte) return { n: d.length + 1, de: O.length + 1, dentro, delante: d[d.length - 1] || null };
+    const C = this.censos?.[this.K.ranking], de = C ? Math.max(C.n - this.repes + (C.yo ? 0 : 1), O.length + 1) : null; if (m.t <= this.corte) return { n: d.length + 1, de, dentro, delante: d[d.length - 1] || null };
+    const D = C?.t === m.t ? C.tras.filter(x => x.id !== this.id) : null; return D ? { n: O.length + D.length + 1, de, dentro, delante: D[D.length - 1] || O[O.length - 1] || null, mas: C.tope } : null;
+  }
+  // recuento del circuito cuando la tabla está llena. El total se guarda 5 minutos; los de delante solo se piden si tu tiempo no entra en los 200
+  async censo() {
+    const K = this.K, k = K.ranking, m = this.mejor; if (!this.web || !this.corte || !m || this.contando) return; const C = (this.censos ||= {})[k], viejo = !C || Date.now() - C.a > 3e5, lejos = m.t > this.corte && C?.t !== m.t; if (!viejo && !lejos) return; this.contando = true;
+    try { const q = this.db.collection(k), corte = this.corte, I = viejo ? await q.ids() : null, N = { ...C, ...(I ? { a: Date.now(), n: I.length, yo: I.includes(this.id) } : {}) }; if (m.t > corte) { const L = await q.entre('t', corte + .0001, m.t - .0001, 3000); N.tras = L; N.t = m.t; N.tope = L.length >= 3000; } this.censos[k] = N; if (this.K === K) this.avisa(); } catch { /* sin cobertura: se queda sin total hasta la próxima */ } this.contando = false;
+  }
+  guarda(v) { const a = this.d[this.K.mejor][v.coche]; const rec = !this.mejor || v.t < this.mejor.t; if (!a || v.t < a.t) { this.d[this.K.mejor][v.coche] = v; graba(this.d); this.nube(this.K.mejor, v); } this.d.vueltas = (this.d.vueltas || 0) + 1; graba(this.d); this.perfil(); if (rec) { this.sube(v); this.censo(); } return rec; }
   // quitar los tiempos propios de este circuito (los tres coches): ranking, fantasma, copia privada y este aparato. La cuenta, el nombre y el otro circuito no se tocan
   async borra() {
     const K = this.K, fuera = () => { this.d[K.mejor] = {}; this.cola = null; graba(this.d); }; if (!this.web || !this.id) { fuera(); this.avisa(); return 'si'; }
@@ -118,10 +129,10 @@ export class Marcas {
     } catch { this.estado = 'local'; this.avisa(); }
   }
   // en la web propia: la clasificación es la mundial. El pase (anónimo) solo se pide al guardar la primera vuelta
-  async mundial() { const w = await import('./nube.js?v=4c5ad772'); if (!w.hay) { this.estado = 'local'; return this.avisa(); } this.web = true; this.relee = w.relee; this.db = w.db; this.entra = w.entra; this.id = w.quien(); this.puede = null; this.escucha(); if (this.id) { this.recupera(); this.solicitudes(); } this.invitado().finally(() => this.repide()); }
+  async mundial() { const w = await import('./nube.js?v=7045fcd2'); if (!w.hay) { this.estado = 'local'; return this.avisa(); } this.web = true; this.relee = w.relee; this.db = w.db; this.entra = w.entra; this.id = w.quien(); this.puede = null; this.escucha(); if (this.id) { this.recupera(); this.solicitudes(); } this.invitado().finally(() => this.repide()); }
   escucha() {
     this.deja?.(); this.estado = 'cargando'; const K = this.K, t = setTimeout(() => { if (this.estado === 'cargando' && this.K === K) { this.estado = 'local'; this.avisa(); } }, 10000);
-    this.deja = this.db.collection(K.ranking).orderBy('t').limit(100).onSnapshot(s => { if (this.K !== K) return; clearTimeout(t); this.estado = 'online'; const T = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => typeof x.t === 'number' && x.t > 45 && x.t < 900), yo = T.find(x => x.id === this.id), V = new Map(); if (this.web) { for (const x of T) { const k = llaveDe(x.apodo), a = V.get(k); if (!a) V.set(k, { ...x }); else if (x.id === this.id) a.id = x.id; } } this.top = this.web ? [...V.values()] : T; this.avisa(); if (this.visto !== K.id) { this.visto = K.id; this.faltan(); } else this.solicitudes(); /* cada minuto en el menú */ const m = this.mejor; if (!s.metadata?.fromCache && m && !this.puesta && (!yo || m.t < yo.t - .0005)) this.sube(m); }, () => { if (this.K !== K) return; clearTimeout(t); this.estado = 'local'; this.avisa(); });
+    this.deja = this.db.collection(K.ranking).orderBy('t').limit(this.web ? 240 : 200).onSnapshot(s => { if (this.K !== K) return; clearTimeout(t); this.estado = 'online'; const T = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => typeof x.t === 'number' && x.t > 45 && x.t < 900), yo = T.find(x => x.id === this.id), V = new Map(); if (this.web) { for (const x of T) { const k = llaveDe(x.apodo), a = V.get(k); if (!a) V.set(k, { ...x }); else if (x.id === this.id) a.id = x.id; } } const U = this.web ? [...V.values()] : T; this.top = U.slice(0, 200); /* se piden algunos de más por si hay nombres repetidos */ this.corte = this.web && U.length > 200 ? this.top[199].t : 0; this.repes = T.length - U.length; this.avisa(); this.censo(); if (this.visto !== K.id) { this.visto = K.id; this.faltan(); } else this.solicitudes(); /* cada minuto en el menú */ const m = this.mejor; if (!s.metadata?.fromCache && m && !this.puesta && (!yo || m.t < yo.t - .0005)) this.sube(m); }, () => { if (this.K !== K) return; clearTimeout(t); this.estado = 'local'; this.avisa(); });
   }
   avisa() { this.alCambiar && this.alCambiar(); }
   async sube(v) { if (this.d.oculto || !this.db || this.puede === false || this.fallos > 4) return; if (!this.id && this.entra && !this.puesta) { this.puesta = true; try { this.id = await this.entra(); this.recupera(); } catch { this.fallos = (this.fallos || 0) + 1; } this.puesta = false; if (this.cola) { v = this.cola; this.cola = null; } } if (!this.id) return; if (this.puesta) { this.cola = v; return; } this.puesta = true; const K = this.K; try { await this.turno(async () => { await this.asegura(); await this.escribe(K, mejorDe(this.d[K.mejor]) || v); }); this.fallos = 0; } catch { this.mio = null; if (this.web) this.fallos = (this.fallos || 0) + 1; /* sin cobertura: se reintenta solo */ else this.puede = false; this.avisa(); } this.puesta = false; if (this.cola) { const c = this.cola; this.cola = null; if (this.K === K) this.sube(c); } }

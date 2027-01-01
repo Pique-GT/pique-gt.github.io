@@ -90,7 +90,7 @@ dt{font-weight:700}dd{margin:0 0 6px;color:var(--gris)}#ayuda p{font-size:15px;c
 
 /* .vert, .bajo, .gira y .dedos las pone js/main.js: con el marco girado, las consultas de tamaño del navegador no sirven */
 .vert .hoja{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:auto;max-width:460px;margin:auto;max-height:52%;padding:12px;gap:8px}
-.vert .ficha{left:12px;right:12px;width:auto;bottom:auto;top:calc(max(18px,env(safe-area-inset-top)) + 104px)}.vert #coCar,.vert #coIns{display:none}.vert #coNom{font-size:25px}
+.vert .ficha{left:12px;right:12px;width:auto;align-items:flex-start;top:calc(max(18px,env(safe-area-inset-top)) + 104px)}.vert .ficha{pointer-events:none;justify-content:space-between;bottom:calc(var(--hj,290px) + 9px)}.vert .flecha{pointer-events:auto}.vert .nombre{position:absolute;left:0;right:0;bottom:0}.vert .nombre p{font-size:16px;white-space:nowrap;margin-top:2px}.vert #coCar,.vert #coIns{display:none}.vert #coNom{font-size:25px}
 .vert #menu header{left:20px}
 .vert .tiempo strong{font-size:27px}.vert #delta{position:absolute;left:14px;top:calc(max(12px,env(safe-area-inset-top)) + 62px);font-size:24px}
 .vert #mapa{width:104px;height:104px}.vert .cuadro{width:146px}.vert .vel strong{font-size:40px}.vert #finT{font-size:52px}
