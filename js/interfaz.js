@@ -1,6 +1,7 @@
 // Todo lo que no es 3D. Los nombres que vienen de otros jugadores se escriben siempre con textContent.
 import { COCHES } from './coches-datos.js';
 import { AMBIENTES } from './cielo.js';
+import { WEB } from './web.js';
 const $ = s => document.querySelector(s), el = (t, txt, cls) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
 export const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s.toFixed(3).padStart(6, '0')}`; };
 const dif = d => (d < 0 ? '−' : '+') + Math.abs(d).toFixed(3);
@@ -22,7 +23,7 @@ export class UI {
   tapa(txt, circ) { this.solo('#carga'); this.progreso(0, txt); if (circ) this.peli(circ); $('.barra').hidden = !circ; this.oye(!!circ && this.toco); }
   // los coches de la carga suenan; el navegador solo deja sonar después de un toque, así que la primera vez se invita a tocar
   oye(si) { const v = $('#peli'); si = !!si && this.sonOn !== false; v.muted = !si; $('#oir').hidden = si || this.toco || this.sonOn === false; v.play?.()?.catch?.(() => { v.muted = true; v.play?.()?.catch?.(() => 0); }); }
-  peli(c) { const v = $('#peli'); if (v.dataset.c === c) return; v.dataset.c = c; v.poster = `data/peli_${c}.jpg`; v.src = `data/peli_${c}${matchMedia('(pointer: coarse)').matches ? '' : '_hd'}.mp4`; } /* en ordenador, la grabación a 1440 líneas */
+  peli(c) { const v = $('#peli'); if (v.dataset.c === c) return; v.dataset.c = c; v.poster = `data/peli_${c}.jpg`; const hd = !matchMedia('(pointer: coarse)').matches, pu = t => !!v.canPlayType(`video/mp4; codecs="${t}"`), n = `data/peli_${c}${hd ? '_hd' : ''}.mp4`, q = WEB?.v || {}; v.onerror = () => { if (v.src.includes('ligero/')) { v.onerror = null; v.src = n; } }; v.src = hd ? pu('av01.0.12M.10') && q[c + '_hd'] || n : pu('hvc1.1.6.L123.B0') && q[c] || n; } /* en ordenador, la grabación a 1440 líneas */
   // cifras en casillas de ancho fijo: el número cambia sin que baile el cartel
   cifras(s, txt) { const e = $(s); if (this.v[s] === txt) return; this.v[s] = txt; if (e.children.length !== txt.length) { e.replaceChildren(...[...txt].map(() => el('i'))); e.setAttribute('role', 'text'); } [...txt].forEach((c, i) => { const q = e.children[i]; if (q.textContent !== c) { q.textContent = c; q.className = /\d/.test(c) ? 'n' : ''; } }); }
   puesto() { const p = this.M.puesto(); return p && (!p.lleno || p.n <= 100) ? `puesto ${p.n} de ${p.de}` : ''; }
@@ -55,7 +56,8 @@ export class UI {
   carrera(J) { this.J = J; this.solo('#hud'); this.v = {}; this.cifras('#t', fmt(0)); $('#delta').hidden = true; for (const i of $('#sect').children) i.className = ''; $('#luces').hidden = true; $('#luces').className = ''; $('#aviso').className = ''; const gi = document.documentElement.classList.contains('gira'); $('#tumba').hidden = !gi || !!this.vista; if (gi && !this.vista) { this.vista = 1; setTimeout(() => { $('#tumba').hidden = true; }, 2600); } if (document.activeElement) document.activeElement.blur(); }
   semaforo(l) { const L = $('#luces'); L.hidden = false; L.className = l === 4 ? 'ya' : ''; [...L.children].forEach((x, i) => x.className = l < 4 && i < l ? 'on' : ''); }
   ya() { setTimeout(() => { $('#luces').hidden = true; }, 500); }
-  limite(v) { $('#limite').hidden = !v; }
+  limite(v) { const p = $('#limite'); this.limTx ||= p.textContent; if (v || !this.avisando) { p.textContent = this.limTx; p.hidden = !v; this.avisando = 0; } }
+  aviso(t) { const p = $('#limite'); this.limTx ||= p.textContent; p.textContent = t; p.hidden = false; this.avisando = 1; setTimeout(() => { if (this.avisando) { this.avisando = 0; p.hidden = true; } }, 2e4); }
   avisa(txt, c, ms = 1500) { const a = $('#aviso'); a.textContent = txt; a.className = 'on ' + c; clearTimeout(this.ta); this.ta = setTimeout(() => { a.className = a.className.replace('on ', ''); }, ms); }
   sector(k, J) { const t = J.sec[k], r = J.riv && J.riv.sec ? J.riv.sec.slice(0, k + 1).reduce((a, b) => a + b, 0) : null, c = r == null ? 'n' : t <= r ? 'v' : 'r'; $('#sect').children[k].className = c; this.avisa(r == null ? `Sector ${k + 1}  ${fmt(t)}` : `Sector ${k + 1}  ${dif(t - r)}`, c); }
   golpe() { } dedos() { }
