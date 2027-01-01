@@ -1,10 +1,10 @@
 // Monta la ciudad elegida (js/ciudades.js): ciudad y monumentos de Blender, calzada, muros, árboles, público, luces y agua.
-import { foco, olvidaFocos, THREE, U, pbr, parche, azar, TAC, sube } from './base.js';
-import * as TX from './texturas.js';
-import { Agua } from './agua.js';
-import { Lotes } from './lotes.js';
-import { laCiudad } from './ciudades.js';
-import { monumental, DE } from './monumental.js';
+import { foco, olvidaFocos, THREE, U, pbr, parche, azar, TAC, sube } from './base.js?v=299de960';
+import * as TX from './texturas.js?v=299de960';
+import { Agua } from './agua.js?v=299de960';
+import { Lotes } from './lotes.js?v=299de960';
+import { laCiudad } from './ciudades.js?v=299de960';
+import { monumental, DE } from './monumental.js?v=299de960';
 const V3 = THREE.Vector3, C3 = THREE.Color;
 const SSS = `{vec3 Lw=uSolDir;vec3 Vw=normalize(uCam-vW);float tr=pow(max(dot(-Vw,normalize(Lw+inverseTransformDirection(normal,viewMatrix)*.35)),0.),2.5);
  #if NUM_DIR_LIGHTS>0

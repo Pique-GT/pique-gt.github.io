@@ -1,24 +1,24 @@
-import { turno } from './lotes.js';
-import { THREE, U, LIGERO, SUBE } from './base.js';
-import { SombraCoche, SombraCiudad } from './sombras.js';
-import { Escaparate } from './escaparate.js';
-import { GLTFLoader } from './lib/gltf.js';
-import { MeshoptDecoder } from './lib/meshopt.js';
-import { COCHES, ORDEN } from './coches-datos.js';
-import { Pista, Coche, Piloto, Ayuda, DT, angulo } from './fisica.js';
-import { setAniso } from './texturas.js';
-import { Cielo, AMBIENTES } from './cielo.js';
-import { Post } from './post.js';
-import { Mundo, materiales } from './mundo.js';
-import { relieve } from './monumental.js';
-import { Espejo } from './agua.js';
-import { Vehiculo, UV } from './vehiculo.js';
-import { Particulas, Goma } from './particulas.js';
-import { Audio, prepara } from './audio.js';
-import { Marcas } from './online.js';
-import { UI, fmt, medallas } from './interfaz.js'; import { INCLINA } from './inclina.js';
-import { CIUDADES } from './ciudades.js';
-import { WEB } from './web.js';
+import { turno } from './lotes.js?v=299de960';
+import { THREE, U, LIGERO, SUBE } from './base.js?v=299de960';
+import { SombraCoche, SombraCiudad } from './sombras.js?v=299de960';
+import { Escaparate } from './escaparate.js?v=299de960';
+import { GLTFLoader } from './lib/gltf.js?v=299de960';
+import { MeshoptDecoder } from './lib/meshopt.js?v=299de960';
+import { COCHES, ORDEN } from './coches-datos.js?v=299de960';
+import { Pista, Coche, Piloto, Ayuda, DT, angulo } from './fisica.js?v=299de960';
+import { setAniso } from './texturas.js?v=299de960';
+import { Cielo, AMBIENTES } from './cielo.js?v=299de960';
+import { Post } from './post.js?v=299de960';
+import { Mundo, materiales } from './mundo.js?v=299de960';
+import { relieve } from './monumental.js?v=299de960';
+import { Espejo } from './agua.js?v=299de960';
+import { Vehiculo, UV } from './vehiculo.js?v=299de960';
+import { Particulas, Goma } from './particulas.js?v=299de960';
+import { Audio, prepara } from './audio.js?v=299de960';
+import { Marcas } from './online.js?v=299de960';
+import { UI, fmt, medallas } from './interfaz.js?v=299de960'; import { INCLINA } from './inclina.js?v=299de960';
+import { CIUDADES } from './ciudades.js?v=299de960';
+import { WEB } from './web.js?v=299de960';
 
 const Q = new URLSearchParams(location.search), $ = s => document.querySelector(s), V3 = THREE.Vector3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const tactil = matchMedia('(pointer: coarse)').matches, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,7 +56,7 @@ async function guardado(f, prog) { // de lo guardado en el aparato o, si no est�
 async function limpia() { const c = await cajon(); if (!c) return; const v = new Set(Object.values(FI).map(f => new URL(f[0] + '?h=' + f[2], location.href).href)); for (const q of await c.keys()) if (!v.has(q.url)) c.delete(q); }
 async function trae(url, tipo, peso, prog) {
   const f = ficha(url); if (f) try {
-    if (!f[0].endsWith('.avif') || await puedeAvif()) { const b = await guardado(f, prog); if (!f[0].endsWith('.bin')) return b.buffer; if (!GZ) { const { gunzipSync } = await import('./lib/fflate.js'), u = gunzipSync(b); return tipo === 'json' ? JSON.parse(new TextDecoder().decode(u)) : u.buffer; } /* iPhone sin actualizar: antes bajaba la versión pesada */ const d = new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))); return tipo === 'json' ? await d.json() : await d.arrayBuffer(); }
+    if (!f[0].endsWith('.avif') || await puedeAvif()) { const b = await guardado(f, prog); if (!f[0].endsWith('.bin')) return b.buffer; if (!GZ) { const { gunzipSync } = await import('./lib/fflate.js?v=299de960'), u = gunzipSync(b); return tipo === 'json' ? JSON.parse(new TextDecoder().decode(u)) : u.buffer; } /* iPhone sin actualizar: antes bajaba la versión pesada */ const d = new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))); return tipo === 'json' ? await d.json() : await d.arrayBuffer(); }
   } catch (e) { console.warn('copia ligera', url, e); }
   const b = await octetos(url, prog); return tipo === 'png' ? b.buffer : abre(JSON.parse(new TextDecoder().decode(b)), tipo);
 }
@@ -334,5 +334,5 @@ for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) zt.addEven
 { let px = null; const l = $('#lienzo'); l.addEventListener('pointerdown', e => { if (J.fase === 'menu') { px = e.clientX; B.ar = 1; l.setPointerCapture(e.pointerId); } }); l.addEventListener('pointermove', e => { if (px !== null) { B.or -= (e.clientX - px) * .008; px = e.clientX; } }); for (const n of ['pointerup', 'pointercancel']) l.addEventListener(n, () => { px = null; B.ar = 0; }); }
 if (tactil) B.tac = true; postura(); INCLINA.prepara(() => girado);
 Object.assign(ui, { alCorrer: corre, alCoche: d => { eligeCoche(ORDEN[(ORDEN.indexOf(J.idc) + d + 3) % 3]); ui.menu(J); }, alAmb: a => { ambiente(a); ui.menu(J); }, alAyuda: v => { J.ayu = v; M.ajuste('asist', v); postura(); ui.ayudas(J); }, alFps: v => verFps(v), fps: () => FP.on, grafica: () => { if (tactil) return ''; const g = r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), t = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''), n = (t.match(/ANGLE \([^,]*, ([^,(]*(?:\([^)]*\))?[^,(]*)/)?.[1] || t).replace(/Direct3D.*|ANGLE Metal Renderer: |\(R\)|\(TM\)|\(0x.*/g, '').trim().slice(0, 60); return !n ? '' : /swiftshader|basic render|llvmpipe|software/i.test(t) ? 'Tu navegador está dibujando sin la tarjeta gráfica y por eso va lento. Activa la aceleración por hardware en sus ajustes.' : `Gráfica en uso: ${n}.` + (/intel|uhd|iris|radeon graphics|radeon\(tm\) graphics|vega/i.test(t) && !/arc/i.test(t) ? ' Es la integrada. Si tu ordenador tiene otra más potente, en Windows: Configuración, Pantalla, Gráficos, elige tu navegador y ponlo en Alto rendimiento.' : ''); }, alFpsq: eligeFps, alSens: v => { M.ajuste('sens', v); B.sens = v; }, sens: () => clamp(+M.ajuste('sens') || 1, .6, 1.5), sinc: () => clamp(+M.ajuste('sinc') || 1, .5, 2), alSinc: v => { M.ajuste('sinc', v); B.sinc = v; }, girar: () => !tactil || !INCLINA.hay ? null : M.ajuste('girar') === 'incl' ? 'incl' : 'bot', alGirar: async v => { if (v === 'bot') { M.ajuste('girar', 'bot'); return 'bot'; } const r = await INCLINA.prueba(); if (r === 'si') M.ajuste('girar', 'incl'); return r; }, fpsq: () => { const p = RT.pant && !RT.cap ? Math.round(RT.pant) : 0, no = f => p && p < f * .93 ? ` (tu pantalla llega a ${p > 50 && p < 63 ? 60 : p})` : ''; return { v: M.ajuste('fpsq') || 0, op: tactil ? [[0, '60 FPS (recomendado)'], [30, '30 FPS, gasta menos batería'], [120, '120 FPS' + no(120)]] : [[0, 'Máximo (recomendado)'], [30, '30 FPS'], [60, '60 FPS'], [120, '120 FPS' + no(120)]] }; }, alRetar: v => { B.riv = null; J.rival = v; M.ajuste('rival', v); corre(); }, alRival: v => { J.rival = v; M.ajuste('rival', v); }, alPausa: pausa, alMenu: menu, alCam: camSig, alSon: sonido, alCirc: v => { if (v !== K.id) { M.ajuste('circ', v); MOVIL ? denuevo() : cambia(v); } }, alCal: v => { M.ajuste('cal', v); if (v === cal.id) return; if (v === 'ultra' || cal.id === 'ultra' || J.fase !== 'menu') return location.reload(); ui.fuera(); MOVIL ? denuevo() : cambia(K.id, v); }, cal: cal.id, cals: tactil ? [['alta', 'Máxima'], ['media', 'Media'], ['baja', 'Baja']] : [['ultra', 'Ultra'], ['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']] });
-{ const b = document.querySelector('#medir'), x = document.querySelector('#medirTx'); if (b) b.addEventListener('click', async () => { if (J.fase !== 'menu') return; const { prueba } = await import('./prueba.js'); document.querySelector('#ayuda').hidden = true; const av = document.createElement('div'); av.className = 'midiendo'; document.body.append(av); const di = t => { av.textContent = t; }; di('Midiendo…'); try { await prueba(window.__J, di, o => M.fluidez?.('prueba', o)); x.textContent = 'Medido y guardado. Gracias.'; } catch (e) { x.textContent = 'No se ha podido medir: ' + e.message; } av.remove(); x.hidden = false; escala = 1; tam(); J.sinSombra = 0; r.setAnimationLoop(cuadro); menu(); document.querySelector('#ayuda').hidden = false; }); }
+{ const b = document.querySelector('#medir'), x = document.querySelector('#medirTx'); if (b) b.addEventListener('click', async () => { if (J.fase !== 'menu') return; const { prueba } = await import('./prueba.js?v=299de960'); document.querySelector('#ayuda').hidden = true; const av = document.createElement('div'); av.className = 'midiendo'; document.body.append(av); const di = t => { av.textContent = t; }; di('Midiendo…'); try { await prueba(window.__J, di, o => M.fluidez?.('prueba', o)); x.textContent = 'Medido y guardado. Gracias.'; } catch (e) { x.textContent = 'No se ha podido medir: ' + e.message; } av.remove(); x.hidden = false; escala = 1; tam(); J.sinSombra = 0; r.setAnimationLoop(cuadro); menu(); document.querySelector('#ayuda').hidden = false; }); }
 if (vida.c) $('#peli').poster = `data/peli_${K.id}.jpg`; else ui.peli(K.id); /* si la última vez se cerró cargando, sin vídeo: todo para el juego */ carga().catch(e => { console.error(e); ui.error(e); });

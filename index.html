@@ -13,37 +13,37 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,700;0,900;1,900&display=swap">
-<link rel="stylesheet" href="css/juego.css">
-<link rel="modulepreload" href="js/lib/three.js">
-<link rel="modulepreload" href="js/lib/gltf.js">
-<link rel="modulepreload" href="js/lib/geometria.js">
-<link rel="modulepreload" href="js/lib/meshopt.js">
-<link rel="modulepreload" href="js/agua.js">
-<link rel="modulepreload" href="js/audio.js">
-<link rel="modulepreload" href="js/base.js">
-<link rel="modulepreload" href="js/cielo.js">
-<link rel="modulepreload" href="js/ciudades.js">
-<link rel="modulepreload" href="js/coches-datos.js">
-<link rel="modulepreload" href="js/escaparate.js">
-<link rel="modulepreload" href="js/fisica.js">
-<link rel="modulepreload" href="js/inclina.js">
-<link rel="modulepreload" href="js/interfaz.js">
-<link rel="modulepreload" href="js/librea.js">
-<link rel="modulepreload" href="js/lotes.js">
-<link rel="modulepreload" href="js/main.js">
-<link rel="modulepreload" href="js/monumental.js">
-<link rel="modulepreload" href="js/motores.js">
-<link rel="modulepreload" href="js/mundo.js">
-<link rel="modulepreload" href="js/nube.js">
-<link rel="modulepreload" href="js/online.js">
-<link rel="modulepreload" href="js/particulas.js">
-<link rel="modulepreload" href="js/post.js">
-<link rel="modulepreload" href="js/publico.js">
-<link rel="modulepreload" href="js/retos.js">
-<link rel="modulepreload" href="js/sombras.js">
-<link rel="modulepreload" href="js/texturas.js">
-<link rel="modulepreload" href="js/vehiculo.js">
-<link rel="modulepreload" href="js/web.js">
+<link rel="stylesheet" href="css/juego.css?v=299de960">
+<link rel="modulepreload" href="js/lib/three.js?v=299de960">
+<link rel="modulepreload" href="js/lib/gltf.js?v=299de960">
+<link rel="modulepreload" href="js/lib/geometria.js?v=299de960">
+<link rel="modulepreload" href="js/lib/meshopt.js?v=299de960">
+<link rel="modulepreload" href="js/agua.js?v=299de960">
+<link rel="modulepreload" href="js/audio.js?v=299de960">
+<link rel="modulepreload" href="js/base.js?v=299de960">
+<link rel="modulepreload" href="js/cielo.js?v=299de960">
+<link rel="modulepreload" href="js/ciudades.js?v=299de960">
+<link rel="modulepreload" href="js/coches-datos.js?v=299de960">
+<link rel="modulepreload" href="js/escaparate.js?v=299de960">
+<link rel="modulepreload" href="js/fisica.js?v=299de960">
+<link rel="modulepreload" href="js/inclina.js?v=299de960">
+<link rel="modulepreload" href="js/interfaz.js?v=299de960">
+<link rel="modulepreload" href="js/librea.js?v=299de960">
+<link rel="modulepreload" href="js/lotes.js?v=299de960">
+<link rel="modulepreload" href="js/main.js?v=299de960">
+<link rel="modulepreload" href="js/monumental.js?v=299de960">
+<link rel="modulepreload" href="js/motores.js?v=299de960">
+<link rel="modulepreload" href="js/mundo.js?v=299de960">
+<link rel="modulepreload" href="js/nube.js?v=299de960">
+<link rel="modulepreload" href="js/online.js?v=299de960">
+<link rel="modulepreload" href="js/particulas.js?v=299de960">
+<link rel="modulepreload" href="js/post.js?v=299de960">
+<link rel="modulepreload" href="js/publico.js?v=299de960">
+<link rel="modulepreload" href="js/retos.js?v=299de960">
+<link rel="modulepreload" href="js/sombras.js?v=299de960">
+<link rel="modulepreload" href="js/texturas.js?v=299de960">
+<link rel="modulepreload" href="js/vehiculo.js?v=299de960">
+<link rel="modulepreload" href="js/web.js?v=299de960">
 </head>
 <body>
 <div id="marco">
@@ -112,7 +112,7 @@
   <div id="amiPide" hidden><h3>Te han añadido</h3><ol id="amiPid" class="marcas"></ol></div>
   <div id="amiCab" hidden><span>Tus amigos</span><label><span>Circuito</span><select id="amiCirc"></select></label></div><ol id="amiLis" class="marcas"></ol><p id="amiNo">Todavía no tienes amigos. Añade a alguien con su nombre o mándale tu enlace.</p>
   <h3>Añadir a un amigo</h3><textarea id="amiTxt" rows="1" placeholder="Su nombre o su enlace" aria-label="Nombre o enlace de tu amigo" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button id="amiVe">Añadir</button>
-  <div id="amiWeb"><h3>Que te añadan a ti</h3><p id="amiTu" role="status"></p><button id="amiWa" class="principal">Mandar enlace por WhatsApp</button><button id="amiEnl">Copiar enlace</button></div>
+  <div id="amiWeb"><h3>Que te añadan a ti</h3><p id="amiTu" role="status"></p><a id="amiWa" class="principal boton" target="_blank" rel="noopener" aria-disabled="true">Mandar enlace por WhatsApp</a><button id="amiEnl">Copiar enlace</button></div>
   <h3>Reta a un amigo</h3><p id="amiYo"></p><button id="amiMio">Mandar mi tiempo</button>
   <div id="amiCod" hidden><textarea id="amiVer" rows="3" readonly aria-label="Tu reto"></textarea><button id="amiCop">Copiar otra vez</button></div>
   <button data-cierra>Cerrar</button></div></section>
@@ -138,6 +138,6 @@
   <button data-cierra>Cerrar</button></div></section>
 
 </div>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="js/main.js?v=299de960"></script>
 </body>
 </html>

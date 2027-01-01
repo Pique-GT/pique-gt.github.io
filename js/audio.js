@@ -1,6 +1,6 @@
 // Sonido 100 % sintetizado a partir de medidas de los coches reales (js/motores.js). Cada motor se construye sumando sus armónicos
 // de media vuelta con el nivel que tienen en la realidad, más el soplido del escape, y se guarda en bucles por régimen (con gas / reteniendo).
-import { HUELLA, FRE } from './motores.js';
+import { HUELLA, FRE } from './motores.js?v=299de960';
 const REG = [.20, .32, .44, .56, .68, .80, .92, 1.0], FR = 44100, LF = FRE.map(Math.log2);
 // silbido de los engranajes rectos del cambio: Hz por m/s, armónicos y nivel con gas y sin él
 const ENG = { v8: [21, [1, 2.02], .012, .010], boxer6: [15.6, [1, 2, 3], .050, .062], v6t: [34, [1, 1.5], .006, .020] };
@@ -19,7 +19,7 @@ let TAL = null; const PED = {}, hay = f => REG.every(q => CAJA[f.sonido.tipo + q
 export function prepara(f) {
   const t = f.sonido.tipo; return PED[t] ||= (async () => {
     const L = REG.flatMap(q => [1, 0].map(g => [t + q + g, t, q * f.rpmMax, g]));
-    try { TAL ||= new Worker(new URL('./taller.js', import.meta.url), { type: 'module' }); await new Promise((ok, no) => { let n = L.length; const oye = e => { if (!e.data[0].startsWith(t)) return; CAJA[e.data[0]] = e.data[1]; if (!--n) { TAL.removeEventListener('message', oye); ok(); } }; TAL.addEventListener('message', oye); TAL.addEventListener('error', no); setTimeout(no, 25000); for (const l of L) TAL.postMessage(l); }); }
+    try { TAL ||= new Worker(new URL('./taller.js?v=299de960', import.meta.url), { type: 'module' }); await new Promise((ok, no) => { let n = L.length; const oye = e => { if (!e.data[0].startsWith(t)) return; CAJA[e.data[0]] = e.data[1]; if (!--n) { TAL.removeEventListener('message', oye); ok(); } }; TAL.addEventListener('message', oye); TAL.addEventListener('error', no); setTimeout(no, 25000); for (const l of L) TAL.postMessage(l); }); }
     catch { TAL = null; for (const [id, , rpm, g] of L) if (!CAJA[id]) { await new Promise(s => setTimeout(s, 40)); CAJA[id] = bucle(t, rpm, g); } }
   })();
 }
