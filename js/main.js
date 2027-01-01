@@ -35,7 +35,7 @@ const CAL = tactil ? {
   baja: { id: 'baja', dpr: 1, min: .5, px: 2, msaa: 0, ao: 0, vol: 0, mb: 0, aber: 0, sombra: 1, ts: 1024, rs: 48, tex: 512, lejos: .5, fino: .6, gente: .35, cubo: 0, refl: .3, humo: .5, cerca: .4, coche: 1, det: 30, relieve: 0 },
 };
 const M = new Marcas(Q.get('circ')); let K = M.K; const ui = new UI(M), au = new Audio(); let cal = { ...(CAL[Q.get('cal') || M.ajuste('cal')] || CAL.alta) }; if (Q.has('peli')) Object.assign(cal, { peli: 1, det: 1e4, cerca: 4, lejos: 2, gente: 1, nl: 14, ts: 4096, rs: 130, fino: 1 }); /* grabar vídeo: toda la calle dibujada siempre, sin recortes por distancia */ let CB = { ...cal };
-const J = { fase: 'carga', idc: ORDEN.includes(M.ajuste('coche')) ? M.ajuste('coche') : 'corbeta', amb: AMBIENTES[M.ajuste('amb')] ? M.ajuste('amb') : 'tarde', rival: /^(yo$|[@#])/.test(M.ajuste('rival') || '') ? M.ajuste('rival') : 'nadie', cam: M.ajuste('cam') || 0, ayu: [0, 1, 2].includes(M.ajuste('asist')) ? M.ajuste('asist') : M.ajuste('ayuda') === 0 ? 0 : 2, t: 0, n: 0 };
+const J = { fase: 'carga', idc: ORDEN.includes(M.ajuste('coche')) ? M.ajuste('coche') : 'corbeta', amb: AMBIENTES[M.ajuste('amb')] ? M.ajuste('amb') : 'tarde', rival: /^(yo$|[@#])/.test(M.ajuste('rival') || '') ? M.ajuste('rival') : 'nadie', cam: M.ajuste('cam') || 0, ayu: [0, 1, 2].includes(M.ajuste('asist')) ? M.ajuste('asist') : 0, t: 0, n: 0 };
 let r, esc, cam, cielo, post, mundo, espejo, pista, linea, pil, coches = {}, fant, part, goma, cubo, A, B = {}, acu = 0, ult = 0, escala = 1, manos = { iz: 0, de: 0, gas: 0, fr: 0, mano: 0 };
 
 // ---------- carga
