@@ -22,6 +22,7 @@ const llave = async si => si ? (await entra(), ['auth=' + pase.tk]) : [];
 const uno = (id, v) => ({ id, exists: v != null, data: () => saca(v) });
 const pinta = new Set(); // clasificaciones en pantalla: se releen al guardar, al volver a la página y cada minuto en el menú (nunca corriendo)
 const libre = () => !document.hidden && ['menu', 'fin'].some(i => { const e = document.getElementById(i); return e && !e.hidden; });
+export const relee = () => { for (const f of pinta) f(); }; // al abrir la tabla de tiempos
 setInterval(() => { if (libre()) for (const f of pinta) f(); }, 6e4); document.addEventListener('visibilitychange', () => { if (libre()) for (const f of pinta) f(); });
 export const db = {
   doc: p => ({

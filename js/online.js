@@ -72,7 +72,7 @@ export class Marcas {
     } catch { this.estado = 'local'; this.avisa(); }
   }
   // en la web propia: la clasificación es la mundial. El pase (anónimo) solo se pide al guardar la primera vuelta
-  async mundial() { const w = await import('./nube.js'); if (!w.hay) { this.estado = 'local'; return this.avisa(); } this.web = true; this.db = w.db; this.entra = w.entra; this.id = w.quien(); this.puede = null; this.escucha(); if (this.id) this.recupera(); }
+  async mundial() { const w = await import('./nube.js'); if (!w.hay) { this.estado = 'local'; return this.avisa(); } this.web = true; this.relee = w.relee; this.db = w.db; this.entra = w.entra; this.id = w.quien(); this.puede = null; this.escucha(); if (this.id) this.recupera(); }
   escucha() {
     this.deja?.(); this.estado = 'cargando'; const K = this.K, t = setTimeout(() => { if (this.estado === 'cargando' && this.K === K) { this.estado = 'local'; this.avisa(); } }, 10000);
     this.deja = this.db.collection(K.ranking).orderBy('t').limit(100).onSnapshot(s => { if (this.K !== K) return; clearTimeout(t); this.estado = 'online'; const T = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => typeof x.t === 'number' && x.t > 45 && x.t < 900), yo = T.find(x => x.id === this.id), V = new Map(); if (this.web) { for (const x of T) { const k = llaveDe(x.apodo), a = V.get(k); if (!a) V.set(k, { ...x }); else if (x.id === this.id) a.id = x.id; } } this.top = this.web ? [...V.values()] : T; this.avisa(); const m = this.mejor; if (!s.metadata?.fromCache && m && !this.puesta && (!yo || m.t < yo.t - .0005)) this.sube(m); }, () => { if (this.K !== K) return; clearTimeout(t); this.estado = 'local'; this.avisa(); });

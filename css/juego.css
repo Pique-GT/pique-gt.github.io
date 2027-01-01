@@ -151,3 +151,5 @@ textarea{font:inherit;color:inherit;width:100%;border-radius:6px;border:1.5px so
 .bajo #fin .caja{max-height:100%;overflow:auto;scrollbar-width:none;padding-bottom:10px}.bajo #otra{position:sticky;bottom:0;z-index:1;box-shadow:0 14px 0 4px var(--esm)}
 
 .bajo #fin.pideNombre #finSec,.bajo #fin.pideNombre #finMed,.bajo #fin.pideNombre #finDif,.bajo #fin.pideNombre #finPue{display:none}
+#riv strong{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#topLis .rival>strong{color:var(--rojo)}.acc .eli{min-width:78px}
+.vert #topLis small{display:block;overflow:hidden;text-overflow:ellipsis}.vert #topLis li{gap:7px}.vert #topLis li>span:first-child{width:auto;min-width:16px}.vert #topLis .acc{gap:5px}.vert #topLis .acc button{padding:0 7px;font-size:14px}.vert #topLis .eli{min-width:58px}

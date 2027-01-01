@@ -60,7 +60,7 @@ export const TIERRA = { agarre: .93, angulo: .54, entra: 5.5, cruza: 6.5, sale: 
 // Freno de mano: bloquea las ruedas de atrás y el coche se cruza hacia donde mira el volante, con el giro asistido. angulo: cruce a fondo (rad); entra / sale: rapidez con que actúa y con que devuelve el agarre; gira: cuánto más dobla la trayectoria; frena: cuánto retiene
 // Deslizamiento a la salida. Entrar pasado, o frenar con el volante girado, va cargando `forz`; al dar gas todavía girando, esa carga se suelta y la zaga se abre más o menos según lo forzado de la entrada.
 // Se recoge sola: con el volante recto enseguida, y aguantándolo en poco más de medio segundo. Una entrada limpia no desliza nada.
-export const DESLIZA = { desde: .95, tope: .50, carga: 4, olvida: .5, base: .46, mas: .42, entra: 5.5, sale: 1.5, gasta: .22, angulo: .66, manda: .66, traccion: .16, abre: 0, tuerce: .22, pega: 1.2, chicane: .95, mira: 1.5 };
+export const DESLIZA = { desde: .95, tope: .50, carga: 4, olvida: .5, base: .36, mas: .52, entra: 5.5, sale: 1.7, gasta: .22, angulo: .52, manda: .62, traccion: .16, abre: .06, tuerce: .15, pega: 1.2, chicane: .95, mira: 1.5 };
 export const MANO = { angulo: .66, entra: 11, sale: 3.4, gira: 1.50, frena: .62 };
 export const suelo = (P, i) => P.tierra ? P.tierra[i] || 0 : 0;
 export const agarra = t => 1 - (1 - TIERRA.agarre) * t;
