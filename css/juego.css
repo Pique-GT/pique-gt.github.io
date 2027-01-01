@@ -154,3 +154,6 @@ textarea{font:inherit;color:inherit;width:100%;border-radius:6px;border:1.5px so
 #riv strong{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#topLis .rival>strong{color:var(--rojo)}.acc .eli{min-width:78px}
 .vert #topLis small{display:block;overflow:hidden;text-overflow:ellipsis}.vert #topLis li{gap:7px}.vert #topLis li>span:first-child{width:auto;min-width:16px}.vert #topLis .acc{gap:5px}.vert #topLis .acc button{padding:0 7px;font-size:14px}.vert #topLis .eli{min-width:58px}
 .incl .bt[data-m=iz],.incl .bt[data-m=de]{display:none}
+.cab{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--esm);margin:-20px -20px 0;padding:14px 14px 8px 20px;border-radius:12px 12px 0 0}.bajo .cab{margin:-14px -14px 0;padding:8px 8px 6px 14px}.cab .x{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(27,26,28,.08)}.cab .x svg{width:22px;height:22px;margin:0;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+#filInc{margin-top:8px}#filInc>span{flex:0 0 auto}
+.x:focus:not(:focus-visible){outline:0}

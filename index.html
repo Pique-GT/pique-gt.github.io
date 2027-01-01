@@ -103,11 +103,11 @@
     <button id="otra" class="principal">Otra vuelta</button><div class="pie"><button id="finMenu">Cambiar coche</button><button id="finTop">Tiempos</button><button id="finRet">Retar amigo</button></div></div>
 </section>
 
-<section id="pausa" class="panel" hidden><div class="caja"><h2>Pausa</h2><button id="sigue" class="principal">Seguir</button><button id="paRe">Volver a empezar</button><button id="paSon">Quitar sonido</button><button id="paMenu">Salir al menú</button></div></section>
+<section id="pausa" class="panel" hidden><div class="caja"><h2>Pausa</h2><button id="sigue" class="principal">Seguir</button><button id="paRe">Volver a empezar</button><button id="paAju">Ajustes</button><button id="paSon">Quitar sonido</button><button id="paMenu">Salir al menú</button></div></section>
 
-<section id="top" class="panel" hidden><div class="caja"><h2 id="topTit">Tiempos</h2><p id="topEst"></p><ol id="topLis" class="marcas"></ol><button data-cierra>Cerrar</button></div></section>
+<section id="top" class="panel" hidden><div class="caja"><div class="cab"><h2 id="topTit">Tiempos</h2><button class="x" data-cierra aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p id="topEst"></p><ol id="topLis" class="marcas"></ol><button data-cierra>Cerrar</button></div></section>
 
-<section id="amigos" class="panel" hidden><div class="caja"><h2 id="amiTit">Amigos</h2>
+<section id="amigos" class="panel" hidden><div class="caja"><div class="cab"><h2 id="amiTit">Amigos</h2><button class="x" data-cierra aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <p id="amiEst" role="status"></p>
   <ol id="amiLis" class="marcas"></ol><p id="amiNo">Todavía no tienes amigos aquí. Manda tu reto a alguien, o pega el suyo.</p>
   <h3>Reta a un amigo</h3><p id="amiYo"></p><button id="amiMio" class="principal">Mandar mi tiempo</button>
@@ -117,13 +117,14 @@
 
 <div id="fps" hidden></div>
 
-<section id="ayuda" class="panel" hidden><div class="caja"><h2>Controles</h2>
+<section id="ayuda" class="panel" hidden><div class="caja"><div class="cab"><h2>Ajustes</h2><button class="x" data-cierra aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="ayus"><span id="lAyu">Ayudas</span><div class="grupo" id="ayu" role="group" aria-labelledby="lAyu"><button data-v="2">Completa</button><button data-v="1">Acelerador</button><button data-v="0">Ninguna</button></div><p id="ayuTx" aria-live="polite"></p></div>
-  <div class="ayus" id="modoGiro" hidden><span id="lGir">Girar</span><div class="grupo" id="gir" role="group" aria-labelledby="lGir"><button data-v="bot">Con botones</button><button data-v="incl">Inclinando el móvil</button></div><p id="girTx" aria-live="polite"></p></div>
+  <div class="ayus" id="modoGiro" hidden><span id="lGir">Girar</span><div class="grupo" id="gir" role="group" aria-labelledby="lGir"><button data-v="bot">Con botones</button><button data-v="incl">Inclinando el móvil</button></div><label class="campo" id="filInc" hidden><span>Sensibilidad</span><b id="incV">100 %</b><input id="sinc" type="range" min="50" max="200" step="10" value="100" aria-label="Sensibilidad al inclinar el móvil"></label><p id="girTx" aria-live="polite"></p></div>
   <dl><dt>Teclado</dt><dd>Flechas o WASD. Espacio, freno de mano. R, repetir. C, cámara. P, pausa. M, sonido.</dd><dt>Móvil</dt><dd>Se juega tumbado. A la izquierda giras; a la derecha tienes el gas, el freno y el freno de mano. Con la ayuda Acelerador no hay botón de gas. No hace falta acertar en el botón: vale con tocar cerca.</dd><dt>Freno de mano</dt><dd>Bloquea las ruedas de atrás: gira el volante, dale un toque y el coche se cruza solo hacia dentro de la curva. Al soltarlo se endereza.</dd><dt>Mando</dt><dd>Stick y gatillos. Botón superior, repetir.</dd></dl>
-  <label class="campo"><span>Dirección</span><b id="sensV">100 %</b><input id="sens" type="range" min="60" max="150" step="10" value="100" aria-label="Sensibilidad de la dirección"></label>
-  <p class="nota">Más alto, gira antes y con más fuerza. Más bajo, más suave. Lo normal es 100 %.</p>
-  <label class="campo"><span>Calidad</span><select id="cal"></select></label>
+  <label class="campo" id="filDir"><span>Dirección</span><b id="sensV">100 %</b><input id="sens" type="range" min="60" max="150" step="10" value="100" aria-label="Sensibilidad de la dirección"></label>
+  <p class="nota" id="notaDir">Más alto, gira antes y con más fuerza. Más bajo, más suave. Lo normal es 100 %.</p>
+  <label class="campo" id="filCal"><span>Calidad</span><select id="cal"></select></label>
+  <p class="nota" id="notaCal" hidden>La calidad se cambia desde el menú principal, para no perder la vuelta.</p>
   <label class="campo"><span>Fluidez</span><select id="fpsq"></select></label>
   <label class="campo"><span>Contador</span><select id="verFps"><option value="0">Oculto</option><option value="1">Ver FPS en pantalla</option></select></label>
   <p class="nota" id="graf" hidden></p>
