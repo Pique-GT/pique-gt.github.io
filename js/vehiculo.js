@@ -1,8 +1,8 @@
 // El coche en pantalla: pintura con barniz y reflejos de la calle, ruedas, frenos al rojo, faros y balanceo.
-import { THREE, U, pbr, parche } from './base.js?v=299de960';
-import { CIELO_GLSL } from './cielo.js?v=299de960';
-import { deshaz } from './mundo.js?v=299de960';
-import { librea, letrasRueda } from './librea.js?v=299de960';
+import { THREE, U, pbr, parche } from './base.js?v=f923162a';
+import { CIELO_GLSL } from './cielo.js?v=f923162a';
+import { deshaz } from './mundo.js?v=f923162a';
+import { librea, letrasRueda } from './librea.js?v=f923162a';
 export const UV = { uCubo: { value: null }, uCuboOn: { value: 0 }, uBarra: { value: -9 } };
 const FIS = 'material.clearcoat*=1.-smoothstep(.36,.46,roughnessFactor)*.85;';
 const REF = `{ vec3 Vw=normalize(uCam-vW),Nv=inverseTransformDirection(normalize(vNormal),viewMatrix),Rw=reflect(-Vw,Nv);float F=.05+.95*pow(1.-max(dot(Nv,Vw),0.),5.);
