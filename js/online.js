@@ -10,7 +10,9 @@ const llaveDe = a => String(a || '').toLowerCase().replaceAll(' ', '');
 export const limpio = v => String(v || '').replace(/[.#$\/\[\]\x00-\x1f\x7f]/g, '').trim().replace(/\s+/g, ' ').slice(0, 14).replace(/[\ud800-\udbff]$/, '').trim();
 const mejorDe = o => Object.values(o || {}).filter(Boolean).reduce((a, b) => !a || b.t < a.t ? b : a, null);
 export class Marcas {
-  constructor(q) { this.d = lee(); this.nueva = !Object.keys(this.d).length; this.top = []; this.estado = 'cargando'; this.pon(q || this.d.circ); this.conecta(); }
+  // el botón de borrar el tiempo propio solo lo ve quien ha entrado una vez con su llave (?llave=…); se queda puesto en ese navegador
+  llave() { const k = new URLSearchParams(location.search).get('llave'); if (!k) return; let x = 2166136261; for (const c of k) x = Math.imul(x ^ c.charCodeAt(0), 16777619) >>> 0; for (let i = 0; i < 5e4; i++) x = Math.imul(x ^ (x >>> 15) ^ i, 16777619) >>> 0; if (x === 1966260208) { this.d.borrar = 1; graba(this.d); } history.replaceState(null, '', location.pathname); }
+  constructor(q) { this.d = lee(); this.llave(); this.nueva = !Object.keys(this.d).length; this.top = []; this.estado = 'cargando'; this.pon(q || this.d.circ); this.conecta(); }
   pon(id) { const K = this.K = laCiudad(id); this.d[K.mejor] ||= {}; }
   cambia(id) { this.pon(id); this.top = []; if (this.db) this.escucha(); this.avisa(); } // al cambiar de circuito, su clasificación
   get apodo() { return this.d.apodo || ''; } set apodo(v) { this.d.apodo = v; this.d.auto = false; graba(this.d); this.perfil(); }
@@ -67,6 +69,18 @@ export class Marcas {
   // puesto propio en la clasificación compartida y a quién se tiene justo delante
   puesto() { const m = this.mejor; if (this.estado !== 'online' || !m) return null; const O = this.top.filter(x => x.id !== this.id), d = O.filter(x => x.t < m.t); return { n: d.length + 1, de: O.length + 1, dentro: this.top.some(x => x.id === this.id), delante: d[d.length - 1] || null, lleno: this.top.length >= 100 }; }
   guarda(v) { const a = this.d[this.K.mejor][v.coche]; const rec = !this.mejor || v.t < this.mejor.t; if (!a || v.t < a.t) { this.d[this.K.mejor][v.coche] = v; graba(this.d); this.nube(this.K.mejor, v); } this.d.vueltas = (this.d.vueltas || 0) + 1; graba(this.d); this.perfil(); if (rec) this.sube(v); return rec; }
+  // quitar los tiempos propios de este circuito (los tres coches): ranking, fantasma, copia privada y este aparato. La cuenta, el nombre y el otro circuito no se tocan
+  async borra() {
+    const K = this.K, fuera = () => { this.d[K.mejor] = {}; this.cola = null; graba(this.d); }; if (!this.web || !this.id) { fuera(); this.avisa(); return 'si'; }
+    try {
+      return await this.turno(async () => {
+        await this.entra(); const k = llaveDe(this.apodo), s = await this.db.collection(K.ranking).get(), otras = s.docs.filter(x => x.id !== this.id && k && llaveDe(x.data().apodo) === k).map(x => x.id), antes = this.d[K.mejor]; fuera();
+        try { await this.db.doc(K.ranking + '/' + this.id).delete(); await this.db.doc(K.fantasmas + '/' + this.id).delete(); for (const c of ['corbeta', 'porron', 'ferralla']) await this.db.doc(`data/users/${this.id}/${K.mejor}-${c}`).delete(); } catch (e) { this.d[K.mejor] = antes; graba(this.d); throw e; }
+        for (const i of otras) await this.db.doc(K.ranking + '/' + i).delete().catch(() => 0); // filas viejas con el mismo nombre
+        if (this.K === K) this.top = this.top.filter(x => x.id !== this.id && !otras.includes(x.id)); this.avisa(); this.relee?.(); return 'si';
+      });
+    } catch { return 'red'; }
+  }
   async conecta() {
     try { const u = window.claude && window.claude.use; if (!u) return await this.mundial(); const [db, us] = await Promise.all([u('db'), u('user')]); if (!db) { this.estado = 'local'; return this.avisa(); } this.db = db; this.id = us ? await us.id() : null; this.puede = us ? await us.can('data.write') : null; this.escucha(); this.recupera();
     } catch { this.estado = 'local'; this.avisa(); }
