@@ -9,7 +9,7 @@ const NMB = '#ifndef NMB\n#define NMB 12\n#define TMB .034\n#endif\n';
 const FR = { value: new THREE.Vector4(1, 1, 1, 1) };
 const pase = (fs, u, extra = {}) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: Object.assign(u, { uF: FR }), depthTest: false, depthWrite: false, ...extra });
 export class Post {
-  constructor(r, cielo) {
+  constructor(r, cielo, ag = 0) {
     this.r = r; this.cielo = cielo; this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.es = new THREE.Scene(); this.es.add(this.q);
     const g = this.g = { tD: { value: null }, iP: { value: new THREE.Matrix4() }, iV: { value: new THREE.Matrix4() }, px: { value: new THREE.Vector2() } }; const n = v => ({ value: v });
     this.mAO = pase(COM + `#include <packing>
@@ -41,14 +41,20 @@ void main(){float d=T2(tD,v).x;vec4 h=iP*vec4(vec3(v,d)*2.-1.,1.);vec3 p=h.xyz/h
  float lu=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(lu),c,1.15);c=mix(c*vec3(.93,1.0,1.10),c*vec3(1.05,1.0,.95),smoothstep(.02,.9,lu));c=aces(c*1.18);c=pow(c,vec3(1./2.2));c=mix(c,c*c*(3.-2.*c),.32);
  vec2 q=v-.5;c*=1.-dot(q,q)*(.46+velo*.32);c+=(j-.5)/255.;c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.02,1.,.96),gris);gl_FragColor=vec4(c,1.);}`, { ...g, ...cielo.u, tC: n(null), tA: n(null), tB: n(null), pV: n(new THREE.Matrix4()), iC: n(new THREE.Matrix4()), cam: U.uCam, caja: n(new THREE.Vector4(1.25, 1.6, 2.75, 0)), aoOn: n(1), mb: n(1), niebla: n(.002), expo: n(1), velo: n(0), tt: n(0), gris: n(0), aber: n(.25), volC: n(new THREE.Vector3()), solP: n(new THREE.Vector3()) });
     // Suavizado de bordes sobre la imagen ya revelada: el del dibujo se hace en luz lineal y los bordes muy contrastados (barandillas, balcones) seguían en escalera
-    this.mFx = pase(`precision highp float;varying vec2 v;${T2}uniform sampler2D t;uniform vec2 p;float l(vec3 c){return dot(c,vec3(.299,.587,.114));}
-void main(){vec3 m=T2(t,v).rgb;float M=l(m),a=l(T2(t,v+vec2(-.5,-.5)*p).rgb),b=l(T2(t,v+vec2(.5,-.5)*p).rgb),c=l(T2(t,v+vec2(-.5,.5)*p).rgb),d=l(T2(t,v+vec2(.5,.5)*p).rgb),lo=min(M,min(min(a,b),min(c,d))),hi=max(M,max(max(a,b),max(c,d)));
- if(hi-lo<max(.035,hi*.09)){gl_FragColor=vec4(m,1.);return;}vec2 g=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float r=1./(min(abs(g.x),abs(g.y))+max((a+b+c+d)*.03,.008));g=clamp(g*r,-6.,6.)*p;
- vec3 A=.5*(T2(t,v+g*(-1./6.)).rgb+T2(t,v+g*(1./6.)).rgb),B=A*.5+.25*(T2(t,v-g*.5).rgb+T2(t,v+g*.5).rgb);float k=l(B);gl_FragColor=vec4(k<lo||k>hi?A:B,1.);}`, { t: n(null), p: n(new THREE.Vector2()) });
+    this.mFx = pase(`precision highp float;varying vec2 v;${T2}#ifdef AG
+vec3 ag(vec3 c,vec3 m,vec3 x,vec3 y,vec3 z,vec3 w){vec3 lo=min(m,min(min(x,y),min(z,w))),hi=max(m,max(max(x,y),max(z,w)));return clamp(c+(c-(x+y+z+w)*.25)*AG,lo-.02,hi+.02);}
+#else
+#define ag(c,m,x,y,z,w) (c)
+#endif
+uniform sampler2D t;uniform vec2 p;float l(vec3 c){return dot(c,vec3(.299,.587,.114));}
+void main(){vec3 m=T2(t,v).rgb;vec3 sa=T2(t,v+vec2(-.5,-.5)*p).rgb,sb=T2(t,v+vec2(.5,-.5)*p).rgb,sc=T2(t,v+vec2(-.5,.5)*p).rgb,sd=T2(t,v+vec2(.5,.5)*p).rgb;float M=l(m),a=l(sa),b=l(sb),c=l(sc),d=l(sd),lo=min(M,min(min(a,b),min(c,d))),hi=max(M,max(max(a,b),max(c,d)));
+ if(hi-lo<max(.035,hi*.09)){gl_FragColor=vec4(ag(m,m,sa,sb,sc,sd),1.);return;}vec2 g=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float r=1./(min(abs(g.x),abs(g.y))+max((a+b+c+d)*.03,.008));g=clamp(g*r,-6.,6.)*p;
+ vec3 A=.5*(T2(t,v+g*(-1./6.)).rgb+T2(t,v+g*(1./6.)).rgb),B=A*.5+.25*(T2(t,v-g*.5).rgb+T2(t,v+g*.5).rgb);float k=l(B);gl_FragColor=vec4(ag(k<lo||k>hi?A:B,m,sa,sb,sc,sd),1.);}`, { t: n(null), p: n(new THREE.Vector2()) });
+    if (ag) { this.ag = ag; this.mFx.defines = { AG: ag.toFixed(2) }; } // ordenador: el lienzo va a los puntos de la pantalla y la escena a los que aguante la gráfica; al ampliarla se le devuelve el filo
     this.bl = []; this.prev = new THREE.Matrix4(); this.f = 0; this.fr = 1;
   }
   tam(w, h, cal) {
-    this.cal = cal; if (cal.mb && this.nmb !== cal.mb) { this.nmb = cal.mb; this.mFin.defines = { NMB: cal.mb, TMB: cal.mb > 16 ? '.05' : '.034' }; this.mFin.needsUpdate = true; } [this.rt, this.a, this.b, this.ld, ...this.bl].forEach(t => t && t.dispose()); this.ld = cal.msaa ? new THREE.WebGLRenderTarget(w, h, { depthBuffer: false }) : null; const HF = THREE.HalfFloatType, op = { type: HF, depthBuffer: false };
+    this.cal = cal; if (cal.mb && this.nmb !== cal.mb) { this.nmb = cal.mb; this.mFin.defines = { NMB: cal.mb, TMB: cal.mb > 16 ? '.05' : '.034' }; this.mFin.needsUpdate = true; } [this.rt, this.a, this.b, this.ld, ...this.bl].forEach(t => t && t.dispose()); this.ld = cal.msaa || this.ag ? new THREE.WebGLRenderTarget(w, h, { depthBuffer: false }) : null; const HF = THREE.HalfFloatType, op = { type: HF, depthBuffer: false };
     this.rt = new THREE.WebGLRenderTarget(w, h, { type: HF, samples: cal.msaa }); this.rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
     const k = cal.ao || 2, aw = Math.ceil(w / k), ah = Math.ceil(h / k); this.a = new THREE.WebGLRenderTarget(aw, ah, op); this.b = new THREE.WebGLRenderTarget(aw, ah, op); this.bl = []; let bw = w >> 1, bh = h >> 1; for (let i = 0; i < (cal.halo || 6) && bw > 6 && bh > 6; i++, bw >>= 1, bh >>= 1) this.bl.push(new THREE.WebGLRenderTarget(bw, bh, op)); this.nuevo = true; this.usa(this.fr);
   }
