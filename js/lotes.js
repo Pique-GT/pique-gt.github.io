@@ -71,7 +71,7 @@ export class Lotes {
     this.pen = [...T.values()].flatMap(corta).filter(l => l.length > 1); this.arg = [esc, P, o];
   }
   // Un lote cada vez, dejando respirar a la página: de un tirón, el móvil se quedaba congelado durante la película de carga
-  async monta(tic) { const [e, P, o] = this.arg; let t = performance.now(); while (this.pen.length) { this.funde(e, this.pen.pop(), P, o); if (performance.now() - t > 24) { await tic(); t = performance.now(); } } this.pen = this.arg = null; }
+  async monta(tic, sube) { /* sube: en el móvil cada lote va a la gráfica nada más hacerse; antes esperaban todos juntos en la memoria de la página */ const [e, P, o] = this.arg; let t = performance.now(); while (this.pen.length) { this.funde(e, this.pen.pop(), P, o); if (sube) { const l = this.L[this.L.length - 1]; this.suelta([l]); sube(l.x); } if (performance.now() - t > 24) { await tic(); t = performance.now(); } } this.pen = this.arg = null; }
   funde(esc, l, P, o) {
     const ne = l[0].material.__neon !== undefined, ba = l.find(m => m.material.__base)?.material.__base, tab = !!ba && l.every(m => (m.material.__base || m.material) === ba);
     const F = l.map(m => { m.updateMatrixWorld(true); const g = m.geometry; g.boundingSphere || g.computeBoundingSphere(); const b = g.boundingSphere.clone().applyMatrix4(m.matrixWorld); return { m, x: b.center.x, z: b.center.z, y: b.center.y, r: b.radius, s: P.proyecta(b.center.x, b.center.z, -1, o).s, a: 0, n: 0 }; }).flatMap(f => parte(f, P, o)).sort((a, b) => a.s - b.s);
@@ -99,7 +99,7 @@ export class Lotes {
     if (fin >= 0) suelta(); H.n = n; H.zn = DY.n - H.zo; H.t = t / 3; return n + H.zn;
   }
   // En móvil, la copia de la ciudad en memoria sobra en cuanto la tiene la gráfica: son más de 100 MB y Safari cierra la página si se pasa
-  suelta() { const v = new Set(); for (const l of this.L) { const g = l.x.geometry; for (const k in g.attributes) { const a = g.attributes[k]; v.add(a.data || a); } } for (const a of v) a.onUpload(function () { this.array = new this.array.constructor(0); }); }
+  suelta(L = this.L) { const v = new Set(); for (const l of L) { const g = l.x.geometry; for (const k in g.attributes) { const a = g.attributes[k]; v.add(a.data || a); } } for (const a of v) a.onUpload(function () { this.array = new this.array.constructor(0); }); }
   // Para calentar: un pellizco de cada lote. Con todo a la vista se dibujaba la ciudad entera varias veces en un solo cuadro
   roza() { for (const l of this.L) { const f = l.F[0]; for (const m of [l.x, l.y]) if (m) { const H = m.userData.h; H.c[0] = Math.min(f.n, 3); H.o[0] = f.a * H.by; H.n = 1; H.zn = 0; H.t = 1; m.visible = true; } } }
   prepara(cam, tr, alto = this.alto) {

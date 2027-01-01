@@ -1,5 +1,5 @@
 // Uniformes globales, ruido GLSL y material PBR base (farolas horneadas, SSS, viento…)
-import * as THREE from 'three';
+import * as THREE from './lib/three.js';
 export { THREE };
 // Ningún material puede dar brillos infinitos ni valores imposibles: en el espejo del asfalto mojado un solo punto así se emborrona en una mancha que parpadea
 THREE.ShaderChunk.opaque_fragment += '\ngl_FragColor=vec4(min(max(gl_FragColor.rgb,vec3(0.)),vec3(48.)),clamp(gl_FragColor.a,0.,1.));';
@@ -40,6 +40,10 @@ if (LIGERO) {
   if (p.includes(f)) C.shadowmap_pars_fragment = '#ifdef USE_SHADOWMAP\nuniform sampler2D uAutoS;uniform mat4 uAutoM;\n#endif\n' + p.replace(f, `vec3 a5=(uAutoM*vec4(shadowCoord.xyz,1.)).xyz;if(a5.x>.01&&a5.x<.99&&a5.y>.01&&a5.y<.99&&a5.z>0.){a5.z=min(a5.z-.002,.9995);float s5=0.;for(int y=-1;y<3;y++)for(int x=-1;x<3;x++)s5+=texture2DCompare(uAutoS,(floor(a5.xy*512.-.5)+.5+vec2(x,y))/512.,a5.z)*(x==-1?1.-fract(a5.x*512.-.5):x==2?fract(a5.x*512.-.5):1.)*(y==-1?1.-fract(a5.y*512.-.5):y==2?fract(a5.y*512.-.5):1.);shadow*=s5/9.;}
 		` + f);
 }
+// En el móvil cada imagen va a la gráfica en cuanto está hecha y se suelta la copia de la página: juntas eran unos 400 MB y a los teléfonos justos de memoria los cerraba al cargar
+export const TAC = matchMedia('(pointer: coarse)').matches, SUBE = { r: null };
+export const vacia = c => { if (!TAC || !c) return; if (c.close) c.close(); else if (c instanceof HTMLCanvasElement) c.width = c.height = 0; };
+export const sube = t => { if (TAC && SUBE.r) { SUBE.r.initTexture(t); vacia(t.image); } return t; };
 export const RUIDO = /* glsl */`
 
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}

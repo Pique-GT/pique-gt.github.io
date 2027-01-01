@@ -1,6 +1,6 @@
 // Pintado de los coches: color + (rugosidad, piloto trasero, faro) en un atlas que casa con tools/blender/coches.py.
 // Las formas se dan en metros sobre el coche. zt = (z, t) recorre la sección: 1 cintura, 2 aleta, 3 base del cristal, 4 techo, 5 eje.
-import { THREE } from './base.js';
+import { THREE, TAC, sube } from './base.js';
 const E = 360, W = 1900, H = 2160, ES = "italic 900 100px 'Saira Condensed','Arial Narrow',sans-serif", RE = "900 100px 'Saira Condensed','Arial Narrow',sans-serif";
 const lienzo = (k) => { const c = document.createElement('canvas'); c.width = W * k; c.height = H * k; const x = c.getContext('2d'); x.scale(k, k); return [c, x]; };
 const VISTA = { // metros → píxeles en cada proyección
@@ -47,7 +47,7 @@ class Pintor {
   }
   tornillo(v, a, b, r) { const h = this.relieve(); for (const q of v === 'L' ? [VISTA.I(a, b), VISTA.D(a, b)] : [VISTA[v](a, b), VISTA[v](-a, b)]) { for (const [c, col, k] of [[this.x, 'rgba(30,32,36,.75)', 1], [this.x, '#8d939a', .62], [h, '#3a3a3a', 1.15], [h, '#b8b8b8', .7]]) { c.fillStyle = col; c.beginPath(); c.arc(...q, r * E * k, 0, 7); c.fill(); } } }
   normal() { // surcos y tornillos → mapa de normales
-    if (!this.h) return null; const [c, x] = this.h, A = x.getImageData(0, 0, W, H), a = A.data, o = new Uint8ClampedArray(a.length); o.fill(255); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = (j * W + i) * 4, e = a[k + (i < W - 1 ? 4 : 0)] - a[k - (i ? 4 : 0)], f = a[k + (j < H - 1 ? W * 4 : 0)] - a[k - (j ? W * 4 : 0)]; o[k] = 128 - e * .5; o[k + 1] = 128 - f * .5; } x.putImageData(new ImageData(o, W, H), 0, 0); const t = new THREE.CanvasTexture(c); t.flipY = false; t.generateMipmaps = true; return t;
+    if (!this.h) return null; const [c, x] = this.h, A = x.getImageData(0, 0, W, H), a = A.data, o = new Uint8ClampedArray(a.length); o.fill(255); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = (j * W + i) * 4, e = a[k + (i < W - 1 ? 4 : 0)] - a[k - (i ? 4 : 0)], f = a[k + (j < H - 1 ? W * 4 : 0)] - a[k - (j ? W * 4 : 0)]; o[k] = 128 - e * .5; o[k + 1] = 128 - f * .5; } x.putImageData(new ImageData(o, W, H), 0, 0); let f = c; if (TAC) { f = document.createElement('canvas'); f.width = W / 2; f.height = H / 2; const q = f.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, W / 2, H / 2); c.width = c.height = 0; } /* en el móvil, los surcos a la mitad */ const t = new THREE.CanvasTexture(f); t.flipY = false; t.generateMipmaps = true; return t;
   }
   lados(s, z, y, h, col, o = {}) { this.letra('I', s, z, y, h, col, o); this.letra('D', s, z, y, h, col, { ...o, rot: -(o.rot || 0) }); }
   // dorsal de carreras: placa blanca, cifras y franja de categoría
@@ -64,7 +64,7 @@ class Pintor {
   suciedad(seed = 3) { // salpicaduras y goma en los bajos: que se note que corren
     let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (const v of ['I', 'D']) this.en(v, (c, d) => { if (d) return; for (let i = 0; i < 900; i++) { const z = -2.3 + r() * 4.6, y = .12 + r() * r() * .5, q = VISTA[v](z, y); c.fillStyle = `rgba(28,24,20,${.05 + r() * .22})`; c.beginPath(); c.ellipse(q[0], q[1], 1 + r() * 3.4, .7 + r() * 1.4, 0, 0, 7); c.fill(); } const g = c.createLinearGradient(0, VISTA[v](0, .5)[1], 0, VISTA[v](0, .1)[1]); g.addColorStop(0, 'rgba(20,18,16,0)'); g.addColorStop(1, 'rgba(20,18,16,.38)'); c.fillStyle = g; c.fillRect(0, CAJA[v][1], W, 468); });
   }
-  texturas(an) { const t = new THREE.CanvasTexture(this.c), d = new THREE.CanvasTexture(this.dc); t.colorSpace = THREE.SRGBColorSpace; for (const q of [t, d]) { q.flipY = false; q.anisotropy = an; q.generateMipmaps = true; } const n = this.normal(); if (n) n.anisotropy = an; return { map: t, dat: d, nor: n }; }
+  texturas(an) { const t = new THREE.CanvasTexture(this.c), d = new THREE.CanvasTexture(this.dc); t.colorSpace = THREE.SRGBColorSpace; for (const q of [t, d]) { q.flipY = false; q.anisotropy = an; q.generateMipmaps = true; } const n = this.normal(); if (n) n.anisotropy = an; for (const q of [t, d, n]) if (q) sube(q); return { map: t, dat: d, nor: n }; }
 }
 const NEG = { c: '#0c0d0f', r: .55 }, CAR = { c: '#17191c', r: .42 }, GRI = { c: '#2b2e33', r: .36 };
 const LIB = {

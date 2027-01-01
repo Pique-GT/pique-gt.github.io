@@ -1,14 +1,14 @@
 // Texturas PBR 100 % procedurales: color + normal (Sobel sobre altura) + rugosidad/AO + emisión nocturna.
-import { THREE, azar } from './base.js';
+import { THREE, azar, sube, vacia } from './base.js';
 const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 let ANI = 8;
 export const setAniso = a => ANI = a;
-function tex(c, srgb, rep = true) { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ANI; return t; }
+function tex(c, srgb, rep = true) { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ANI; return sube(t); }
 export function normalDe(c, fuerza) {
   const w = c.width, h = c.height, s = c.getContext('2d').getImageData(0, 0, w, h).data, o = lienzo(w, h), x = o.getContext('2d'), d = x.createImageData(w, h), D = d.data, H = new Float32Array(w * h);
   for (let i = 0; i < w * h; i++) H[i] = s[i * 4] / 255;
   for (let y = 0; y < h; y++) { const yu = ((y + h - 1) % h) * w, yd = ((y + 1) % h) * w, yy = y * w; for (let q = 0; q < w; q++) { const l = (q + w - 1) % w, r = (q + 1) % w, nx = (H[yy + l] - H[yy + r]) * fuerza, ny = (H[yd + q] - H[yu + q]) * fuerza, k = 1 / Math.hypot(nx, ny, 1), i = (yy + q) * 4; D[i] = (nx * k * .5 + .5) * 255; D[i + 1] = (ny * k * .5 + .5) * 255; D[i + 2] = (k * .5 + .5) * 255; D[i + 3] = 255; } }
-  x.putImageData(d, 0, 0); return tex(o, false);
+  x.putImageData(d, 0, 0); vacia(c); return tex(o, false);
 }
 // ruido de valor que cose por los bordes
 function campo(n, oct, sem, base = 4) {

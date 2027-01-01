@@ -1,11 +1,11 @@
 // Materiales de los monumentos: relieve esculpido (atlas de data/relieve_*.jpg), sillería labrada, cristal con habitación detrás y piedra de molduras.
-import { THREE, pbr as pbr0 } from './base.js';
+import { THREE, sube, pbr as pbr0 } from './base.js';
 // los monumentos llevan más contraste y color que el resto: las sombras de la talla se leen desde el coche
 const pbr = (o, x) => pbr0(o, { ...x, frag: (x.frag || '') + 'diffuseColor.rgb=pow(max(diffuseColor.rgb,vec3(0.)),vec3(1.16))*1.10;' });
 const MARCO = 'vec3 nM=inverseTransformDirection(normalize(vNormal),viewMatrix);vec2 tM=vec2(-nM.z,nM.x)/max(length(nM.xz),1e-3);float hM=dot(vW.xz,tM);'; // eje horizontal de cada pared, en metros
 const LAVADO = 'diffuseColor.rgb*=.93+.12*fbm(vW.xz*.11+vW.y*.17);diffuseColor.rgb*=mix(vec3(.90,.875,.835),vec3(1.),smoothstep(.12,.55,fbm(vec2((vW.x+vW.z)*.9,vW.y*.16))));';
 export async function relieve(bufs, cal, ani) { // color, normal y máscara; en calidades bajas entran a la mitad de tamaño
-  const N = cal.tex < 1024 ? 512 : cal.id === 'media' && cal.relieve === 0 ? 1024 : 2048, q = async (b, srgb) => { const im = await createImageBitmap(new Blob([b], { type: 'image/jpeg' }), N < 2048 ? { resizeWidth: N, resizeHeight: N, resizeQuality: 'high', colorSpaceConversion: 'none' } : { colorSpaceConversion: 'none' }), t = new THREE.Texture(im); t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ani; t.needsUpdate = true; return t; };
+  const N = cal.tex < 1024 ? 512 : cal.id === 'media' && cal.relieve === 0 ? 1024 : 2048, q = async (b, srgb) => { const im = await createImageBitmap(new Blob([b], { type: 'image/jpeg' }), N < 2048 ? { resizeWidth: N, resizeHeight: N, resizeQuality: 'high', colorSpaceConversion: 'none' } : { colorSpaceConversion: 'none' }), t = new THREE.Texture(im); t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = ani; t.needsUpdate = true; return sube(t); };
   const [n, c, m] = await Promise.all([q(bufs[0], 0), q(bufs[1], 1), q(bufs[2], 0)]); return { n, c, m };
 }
 export function monumental(M, R, PI, cal) {
