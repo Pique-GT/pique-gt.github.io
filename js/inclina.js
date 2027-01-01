@@ -10,8 +10,8 @@ export const INCLINA = {
   hay: typeof DeviceOrientationEvent !== 'undefined',
   prepara(f) { girado = f; },
   // el iPhone pide permiso, y solo deja preguntarlo justo al tocar un botón. Devuelve si se puede usar
-  async pide() { if (!this.hay) return false; try { const q = DeviceOrientationEvent.requestPermission; if (typeof q === 'function' && await q.call(DeviceOrientationEvent) !== 'granted') return false; } catch { return false; } if (!oye) { oye = true; addEventListener('deviceorientation', evento); } return true; },
+  async pide() { if (!this.hay) return false; let ok = true; try { const q = DeviceOrientationEvent.requestPermission; if (typeof q === 'function') ok = await q.call(DeviceOrientationEvent) === 'granted'; } catch { ok = false; } if (!oye) { oye = true; addEventListener('deviceorientation', evento); } return ok; }, // se escucha igualmente: lo que cuenta es si llegan datos
   vivo: () => performance.now() - t < 700,
-  async prueba() { if (!await this.pide()) return 'no'; for (let i = 0; i < 15 && !this.vivo(); i++) await new Promise(s => setTimeout(s, 100)); return this.vivo() ? 'si' : 'nada'; },
+  async prueba() { const ok = await this.pide(); for (let i = 0; i < 15 && !this.vivo(); i++) await new Promise(s => setTimeout(s, 100)); return this.vivo() ? 'si' : ok ? 'nada' : 'no'; },
   volante(sens = 1) { const m = Math.abs(dir); return m < NADA ? 0 : Math.sign(dir) * Math.min(1, Math.pow((m - NADA) / (TOPE / sens - NADA), 1.15)); }
 };
