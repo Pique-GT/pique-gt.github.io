@@ -105,14 +105,16 @@
 
 <section id="pausa" class="panel" hidden><div class="caja"><h2>Pausa</h2><button id="sigue" class="principal">Seguir</button><button id="paRe">Volver a empezar</button><button id="paAju">Ajustes</button><button id="paSon">Quitar sonido</button><button id="paMenu">Salir al menú</button></div></section>
 
-<section id="top" class="panel" hidden><div class="caja"><div class="cab"><h2 id="topTit">Tiempos</h2><button class="x" data-cierra aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p id="topEst"></p><ol id="topLis" class="marcas"></ol><button data-cierra>Cerrar</button></div></section>
+<section id="top" class="panel" hidden><div class="caja"><div class="cab"><h2 id="topTit">Tiempos</h2><button class="x" data-cierra aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><p id="topEst"></p><p id="topOcu" class="nota" hidden>Tus tiempos están ocultos: solo los ves tú.</p><ol id="topLis" class="marcas"></ol><button data-cierra>Cerrar</button></div></section>
 
 <section id="amigos" class="panel" hidden><div class="caja"><div class="cab"><h2 id="amiTit">Amigos</h2><button class="x" data-cierra aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <p id="amiEst" role="status"></p>
-  <ol id="amiLis" class="marcas"></ol><p id="amiNo">Todavía no tienes amigos aquí. Manda tu reto a alguien, o pega el suyo.</p>
-  <h3>Reta a un amigo</h3><p id="amiYo"></p><button id="amiMio" class="principal">Mandar mi tiempo</button>
+  <div id="amiPide" hidden><h3>Te han añadido</h3><ol id="amiPid" class="marcas"></ol></div>
+  <div id="amiCab" hidden><span>Tus amigos</span><label><span>Circuito</span><select id="amiCirc"></select></label></div><ol id="amiLis" class="marcas"></ol><p id="amiNo">Todavía no tienes amigos. Añade a alguien con su nombre o mándale tu enlace.</p>
+  <h3>Añadir a un amigo</h3><textarea id="amiTxt" rows="1" placeholder="Su nombre o su enlace" aria-label="Nombre o enlace de tu amigo" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button id="amiVe">Añadir</button>
+  <div id="amiWeb"><h3>Que te añadan a ti</h3><p id="amiTu" role="status"></p><button id="amiWa" class="principal">Mandar enlace por WhatsApp</button><button id="amiEnl">Copiar enlace</button></div>
+  <h3>Reta a un amigo</h3><p id="amiYo"></p><button id="amiMio">Mandar mi tiempo</button>
   <div id="amiCod" hidden><textarea id="amiVer" rows="3" readonly aria-label="Tu reto"></textarea><button id="amiCop">Copiar otra vez</button></div>
-  <h3>¿Te han retado?</h3><textarea id="amiTxt" rows="2" placeholder="Pega aquí el mensaje de tu amigo" aria-label="Mensaje de tu amigo" autocomplete="off" spellcheck="false"></textarea><button id="amiVe">Añadir</button>
   <button data-cierra>Cerrar</button></div></section>
 
 <div id="fps" hidden></div>
@@ -131,6 +133,7 @@
   <label class="campo"><span>Apodo</span><input id="apodo2" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Tu apodo"></label>
   <label class="campo" hidden><span>Clave</span><input id="clave2" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH"></label>
   <p class="nota" id="claveTx" role="status"></p>
+  <div id="filOcu" hidden><label class="campo"><span>Mis tiempos</span><select id="ocu"><option value="0">Visibles para todos</option><option value="1">Ocultos</option></select></label><p class="nota" id="ocuTx" role="status"></p></div>
   <h2>Créditos</h2><p>Calles, edificios y arbolado: © colaboradores de OpenStreetMap (ODbL) y Overture Maps Foundation. Relieve: Terrain Tiles (Mapzen, AWS Open Data). Coches y marcas de parodia, sin relación con ningún fabricante.</p>
   <button data-cierra>Cerrar</button></div></section>
 

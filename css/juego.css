@@ -85,7 +85,7 @@ input,select{background:#fff;width:100%;-webkit-user-select:text;user-select:tex
 .bien{color:var(--verde)}.peor{color:var(--rojo)}
 #finPue{font-weight:700;color:var(--rojo)}
 #finSec{display:flex;gap:8px;list-style:none;padding:0}#finSec li{flex:1;border-top:4px solid var(--tinta);padding-top:4px;font-size:15px;font-variant-numeric:tabular-nums}#finSec strong{display:block;font-size:20px}
-#topLis{list-style:none;padding:0;max-height:46vh;overflow:auto}#topLis li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--raya);align-items:baseline}#topLis li>span:first-child{width:1.6em;color:var(--gris)}#topLis li>span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#topLis small{font-size:14px;color:var(--gris)}#topLis .yo{color:var(--rojo);font-weight:700}
+:is(#topLis,#amiLis){list-style:none;padding:0;max-height:46vh;overflow:auto}:is(#topLis,#amiLis) li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--raya);align-items:baseline}:is(#topLis,#amiLis) li>span:first-child{width:1.6em;color:var(--gris)}:is(#topLis,#amiLis) li>span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:is(#topLis,#amiLis) small{font-size:14px;color:var(--gris)}:is(#topLis,#amiLis) .yo{color:var(--rojo);font-weight:700}
 dt{font-weight:700}dd{margin:0 0 6px;color:var(--gris)}#ayuda p{font-size:15px;color:var(--gris)}
 
 /* .vert, .bajo, .gira y .dedos las pone js/main.js: con el marco girado, las consultas de tamaño del navegador no sirven */
@@ -96,7 +96,7 @@ dt{font-weight:700}dd{margin:0 0 6px;color:var(--gris)}#ayuda p{font-size:15px;c
 .vert #mapa{width:104px;height:104px}.vert .cuadro{width:146px}.vert .vel strong{font-size:40px}.vert #finT{font-size:52px}
 .bajo #coCar,.bajo #coIns,.bajo .mejor{display:none}.bajo #coNom{font-size:27px;white-space:nowrap}.bajo .nombre p{font-size:14px;line-height:1.2}.bajo .ficha{gap:4px}.bajo .flecha{width:46px;height:46px}.bajo #lema{display:none}.hoja .campo{gap:8px}.hoja .campo>span{flex:none}.hoja select{padding:0 8px;text-overflow:ellipsis}.bajo #menu header{top:max(12px,var(--st))}.bajo #menu header p{margin-top:4px;font-size:15px}.bajo #menu h1{font-size:38px}
 .bajo .hoja{gap:7px;padding:10px;max-height:calc(100% - 24px);bottom:max(12px,var(--sb));width:264px}.bajo .ficha{bottom:max(14px,var(--sb));width:calc(100% - 264px - 24px - max(24px,var(--sr) + 8px) - max(24px,var(--sl) + 8px))}.bajo .principal{min-height:48px}
-.bajo .caja{padding:14px;gap:7px}.bajo #finT{font-size:46px}.bajo #finMed{font-size:15px}.bajo h1{font-size:44px}.bajo #mapa{width:96px;height:96px}.bajo .panel{place-items:start center}.bajo #fin{place-items:center end;grid-template-rows:100%;padding-top:12px;padding-bottom:12px}.bajo #topLis{max-height:none}
+.bajo .caja{padding:14px;gap:7px}.bajo #finT{font-size:46px}.bajo #finMed{font-size:15px}.bajo h1{font-size:44px}.bajo #mapa{width:96px;height:96px}.bajo .panel{place-items:start center}.bajo #fin{place-items:center end;grid-template-rows:100%;padding-top:12px;padding-bottom:12px}.bajo :is(#topLis,#amiLis){max-height:none}
 
 /* Pantalla tumbada aunque el teléfono esté de pie */
 #marco{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
@@ -145,15 +145,17 @@ dt{font-weight:700}dd{margin:0 0 6px;color:var(--gris)}#ayuda p{font-size:15px;c
 /* tablas de tiempos y amigos */
 .marcas{list-style:none;padding:0}.marcas li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--raya)}.marcas .quien{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.marcas small{font-size:14px;font-weight:500;color:var(--gris)}.marcas .dif{font-weight:700;font-variant-numeric:tabular-nums;min-width:4.4em;text-align:right}
 .acc{display:flex;gap:6px;flex:none}.acc button{padding:0 10px;font-size:15px}.acc button[aria-pressed=true]{background:var(--tinta);color:var(--esm)}
-#topLis li{align-items:center}#amigos .caja,#top .caja{width:min(620px,100%)}#amigos h3{font-size:19px;font-weight:900;margin-top:8px}#amiEst{font-weight:700;color:var(--rojo)}#amiEst:empty{display:none}#amiNo,#amiYo{color:var(--gris)}#amiCod{display:grid;gap:8px}
+:is(#topLis,#amiLis) li{align-items:center}#amigos .caja,#top .caja{width:min(760px,100%)}#amigos h3{font-size:19px;font-weight:900;margin-top:8px}#amiEst{font-weight:700;color:var(--rojo)}#amiEst:empty{display:none}#amiNo,#amiYo{color:var(--gris)}#amiCod,#amiWeb,#amiPide{display:grid;gap:8px}#amiCod[hidden],#amiWeb[hidden],#amiPide[hidden]{display:none}
 textarea{font:inherit;color:inherit;width:100%;border-radius:6px;border:1.5px solid var(--tinta);background:#fff;padding:8px 12px;resize:none;-webkit-user-select:text;user-select:text;font-size:16px}button:disabled{opacity:.45;cursor:default}
 .hoja .pie{gap:6px}.hoja .pie button{padding:0 4px}#fin .pie button{padding:0 6px;font-size:16px}
 .bajo #fin .caja{max-height:100%;overflow:auto;scrollbar-width:none;padding-bottom:10px}.bajo #otra{position:sticky;bottom:0;z-index:1;box-shadow:0 14px 0 4px var(--esm)}
 
 .bajo #fin.pideNombre #finSec,.bajo #fin.pideNombre #finMed,.bajo #fin.pideNombre #finDif,.bajo #fin.pideNombre #finPue{display:none}
-#riv strong{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#topLis .rival>strong{color:var(--rojo)}.acc .eli{min-width:78px}
-.vert #topLis small{display:block;overflow:hidden;text-overflow:ellipsis}.vert #topLis li{gap:7px}.vert #topLis li>span:first-child{width:auto;min-width:16px}.vert #topLis .acc{gap:5px}.vert #topLis .acc button{padding:0 7px;font-size:14px}.vert #topLis .eli{min-width:58px}
+#riv strong{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:is(#topLis,#amiLis) .rival>strong{color:var(--rojo)}.acc .eli{min-width:78px}
+.vert :is(#topLis,#amiLis) small{display:block;overflow:hidden;text-overflow:ellipsis}.vert :is(#topLis,#amiLis) li{gap:7px}.vert :is(#topLis,#amiLis) li>span:first-child{width:auto;min-width:16px}.vert :is(#topLis,#amiLis) .acc{gap:5px}.vert :is(#topLis,#amiLis) .acc button{padding:0 7px;font-size:14px}.vert :is(#topLis,#amiLis) .eli{min-width:58px}
 .incl .bt[data-m=iz],.incl .bt[data-m=de]{display:none}
 .cab{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--esm);margin:-20px -20px 0;padding:14px 14px 8px 20px;border-radius:12px 12px 0 0}.bajo .cab{margin:-14px -14px 0;padding:8px 8px 6px 14px}.cab .x{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(27,26,28,.08)}.cab .x svg{width:22px;height:22px;margin:0;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 #filInc{margin-top:8px}#filInc>span{flex:0 0 auto}
 .x:focus:not(:focus-visible){outline:0}
+.quien small i{font-style:normal}.quien small i::before{content:' · '}.marcas .nada{font-weight:500;color:var(--gris);font-size:14px}#amiCab{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}#amiCab[hidden]{display:none}#amiCab label{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--gris)}#amiCab select{width:auto;min-width:130px;color:var(--tinta);font-weight:700}#amiLis .yo .acc{visibility:hidden}
+.vert .marcas .quien{white-space:normal;line-height:1.2}.vert .quien small i{display:block}.vert .quien small i::before{content:none}
