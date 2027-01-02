@@ -1,6 +1,6 @@
 // Estanque del Retiro: ecuación de ondas 2D (estelas, chapoteo, empuje del aire del coche) + olas Gerstner + reflejo planar.
-import { THREE, U, RUIDO } from './base.js?v=65833866';
-import { CIELO_GLSL } from './cielo.js?v=65833866';
+import { THREE, U, RUIDO } from './base.js?v=27c29abe';
+import { CIELO_GLSL } from './cielo.js?v=27c29abe';
 const OL = [[.9, .4, 7.5, .045], [-.5, .85, 4.8, .032], [.25, -.95, 3.1, .020], [-.95, -.3, 2.1, .012]].map(([x, z, l, a]) => { const n = Math.hypot(x, z), k = 2 * Math.PI / l; return { x: x / n, z: z / n, k, a, w: Math.sqrt(9.81 * k) * .55 }; });
 const G = OL.map(o => `{float f=dot(p,vec2(${o.x.toFixed(4)},${o.z.toFixed(4)}))*${o.k.toFixed(4)}-uT*${o.w.toFixed(4)};float s=sin(f),c=cos(f);h+=${o.a.toFixed(4)}*s;n+=vec2(${o.x.toFixed(4)},${o.z.toFixed(4)})*${(o.a * o.k).toFixed(4)}*c;q+=vec2(${o.x.toFixed(4)},${o.z.toFixed(4)})*${(o.a * .7).toFixed(4)}*c;}`).join('\n');
 const FS = /* glsl */`

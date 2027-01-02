@@ -13,37 +13,37 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,700;0,900;1,900&display=swap">
-<link rel="stylesheet" href="css/juego.css?v=65833866">
-<link rel="modulepreload" href="js/lib/three.js?v=65833866">
-<link rel="modulepreload" href="js/lib/gltf.js?v=65833866">
-<link rel="modulepreload" href="js/lib/geometria.js?v=65833866">
-<link rel="modulepreload" href="js/lib/meshopt.js?v=65833866">
-<link rel="modulepreload" href="js/agua.js?v=65833866">
-<link rel="modulepreload" href="js/audio.js?v=65833866">
-<link rel="modulepreload" href="js/base.js?v=65833866">
-<link rel="modulepreload" href="js/cielo.js?v=65833866">
-<link rel="modulepreload" href="js/ciudades.js?v=65833866">
-<link rel="modulepreload" href="js/coches-datos.js?v=65833866">
-<link rel="modulepreload" href="js/escaparate.js?v=65833866">
-<link rel="modulepreload" href="js/fisica.js?v=65833866">
-<link rel="modulepreload" href="js/inclina.js?v=65833866">
-<link rel="modulepreload" href="js/interfaz.js?v=65833866">
-<link rel="modulepreload" href="js/librea.js?v=65833866">
-<link rel="modulepreload" href="js/lotes.js?v=65833866">
-<link rel="modulepreload" href="js/main.js?v=65833866">
-<link rel="modulepreload" href="js/monumental.js?v=65833866">
-<link rel="modulepreload" href="js/motores.js?v=65833866">
-<link rel="modulepreload" href="js/mundo.js?v=65833866">
-<link rel="modulepreload" href="js/nube.js?v=65833866">
-<link rel="modulepreload" href="js/online.js?v=65833866">
-<link rel="modulepreload" href="js/particulas.js?v=65833866">
-<link rel="modulepreload" href="js/post.js?v=65833866">
-<link rel="modulepreload" href="js/publico.js?v=65833866">
-<link rel="modulepreload" href="js/retos.js?v=65833866">
-<link rel="modulepreload" href="js/sombras.js?v=65833866">
-<link rel="modulepreload" href="js/texturas.js?v=65833866">
-<link rel="modulepreload" href="js/vehiculo.js?v=65833866">
-<link rel="modulepreload" href="js/web.js?v=65833866">
+<link rel="stylesheet" href="css/juego.css?v=27c29abe">
+<link rel="modulepreload" href="js/lib/three.js?v=27c29abe">
+<link rel="modulepreload" href="js/lib/gltf.js?v=27c29abe">
+<link rel="modulepreload" href="js/lib/geometria.js?v=27c29abe">
+<link rel="modulepreload" href="js/lib/meshopt.js?v=27c29abe">
+<link rel="modulepreload" href="js/agua.js?v=27c29abe">
+<link rel="modulepreload" href="js/audio.js?v=27c29abe">
+<link rel="modulepreload" href="js/base.js?v=27c29abe">
+<link rel="modulepreload" href="js/cielo.js?v=27c29abe">
+<link rel="modulepreload" href="js/ciudades.js?v=27c29abe">
+<link rel="modulepreload" href="js/coches-datos.js?v=27c29abe">
+<link rel="modulepreload" href="js/escaparate.js?v=27c29abe">
+<link rel="modulepreload" href="js/fisica.js?v=27c29abe">
+<link rel="modulepreload" href="js/inclina.js?v=27c29abe">
+<link rel="modulepreload" href="js/interfaz.js?v=27c29abe">
+<link rel="modulepreload" href="js/librea.js?v=27c29abe">
+<link rel="modulepreload" href="js/lotes.js?v=27c29abe">
+<link rel="modulepreload" href="js/main.js?v=27c29abe">
+<link rel="modulepreload" href="js/monumental.js?v=27c29abe">
+<link rel="modulepreload" href="js/motores.js?v=27c29abe">
+<link rel="modulepreload" href="js/mundo.js?v=27c29abe">
+<link rel="modulepreload" href="js/nube.js?v=27c29abe">
+<link rel="modulepreload" href="js/online.js?v=27c29abe">
+<link rel="modulepreload" href="js/particulas.js?v=27c29abe">
+<link rel="modulepreload" href="js/post.js?v=27c29abe">
+<link rel="modulepreload" href="js/publico.js?v=27c29abe">
+<link rel="modulepreload" href="js/retos.js?v=27c29abe">
+<link rel="modulepreload" href="js/sombras.js?v=27c29abe">
+<link rel="modulepreload" href="js/texturas.js?v=27c29abe">
+<link rel="modulepreload" href="js/vehiculo.js?v=27c29abe">
+<link rel="modulepreload" href="js/web.js?v=27c29abe">
 </head>
 <body>
 <div id="marco">
@@ -133,7 +133,7 @@
   <label class="campo" id="filCal"><span>Calidad</span><select id="cal"></select></label>
   <p class="nota" id="notaCal" hidden>La calidad se cambia desde el menú principal, para no perder la vuelta.</p>
   <label class="campo"><span>Fluidez</span><select id="fpsq"></select></label>
-  <label class="campo"><span>Contador</span><select id="verFps"><option value="0">Oculto</option><option value="1">Ver FPS en pantalla</option></select></label>
+  <label class="campo" id="filCon" hidden><span>Contador</span><select id="verFps"><option value="0">Oculto</option><option value="1">Ver FPS en pantalla</option></select></label>
   <label class="campo"><span>Mapa</span><select id="modoMapa"><option value="cerca">De cerca, gira contigo</option><option value="todo">Circuito entero</option></select></label>
   <p class="nota" id="graf" hidden></p>
   <label class="campo"><span>Apodo</span><input id="apodo2" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Tu apodo"></label>
@@ -144,6 +144,6 @@
   <button data-cierra>Cerrar</button></div></section>
 
 </div>
-<script type="module" src="js/main.js?v=65833866"></script>
+<script type="module" src="js/main.js?v=27c29abe"></script>
 </body>
 </html>
