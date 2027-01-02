@@ -1,5 +1,5 @@
 // Uniformes globales, ruido GLSL y material PBR base (farolas horneadas, SSS, viento…)
-import * as THREE from './lib/three.js?v=585d43e2';
+import * as THREE from './lib/three.js?v=aedf12f4';
 export { THREE };
 // Ningún material puede dar brillos infinitos ni valores imposibles: en el espejo del asfalto mojado un solo punto así se emborrona en una mancha que parpadea
 THREE.ShaderChunk.opaque_fragment += '\ngl_FragColor=vec4(min(max(gl_FragColor.rgb,vec3(0.)),vec3(48.)),clamp(gl_FragColor.a,0.,1.));';
