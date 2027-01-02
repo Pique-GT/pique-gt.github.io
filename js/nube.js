@@ -1,6 +1,6 @@
 // Ranking mundial de la web propia. Hace lo mismo que la base de claude.ai (doc, collection…) pero contra una base Firebase Realtime Database, sin librerías.
 // La clave web de Firebase no es secreta: lo que protege los datos son las reglas (tools/web/reglas.json).
-import { WEB } from './web.js?v=27c29abe';
+import { WEB } from './web.js?v=e1b617aa';
 const CL = 'pique-gt:pase', ID = WEB?.id || 'https://identitytoolkit.googleapis.com/v1', TK = WEB?.tk || 'https://securetoken.googleapis.com/v1';
 export const hay = !!(WEB && WEB.apiKey && WEB.databaseURL);
 const lee = () => { try { return JSON.parse(localStorage.getItem(CL)) || null; } catch { return null; } };
@@ -12,6 +12,10 @@ async function renueva() {
   if (pase?.uid) { try { const j = await manda(`${TK}/token?key=${WEB.apiKey}`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: pase.re }).toString() }); guarda({ uid: j.user_id, re: j.refresh_token, tk: j.id_token, fin: Date.now() + (j.expires_in - 120) * 1e3 }); return; } catch (e) { if (e.st !== 400) throw e; /* pase caducado o borrado: uno nuevo */ } }
   const j = await manda(`${ID}/accounts:signUp?key=${WEB.apiKey}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"returnSecureToken":true}' }); guarda({ uid: j.localId, re: j.refreshToken, tk: j.idToken, fin: Date.now() + (j.expiresIn - 120) * 1e3 });
 }
+// la misma cuenta en otro aparato: el enlace privado lleva el pase (nunca sale de ahí). Devuelve el identificador de esa cuenta
+export const pon = t => { pase = JSON.parse(t); localStorage.setItem(CL, t); };
+export const pasaporte = () => pase?.re || null;
+export async function usa(re) { const j = await manda(`${TK}/token?key=${WEB.apiKey}`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: re }).toString() }); guarda({ uid: j.user_id, re: j.refresh_token, tk: j.id_token, fin: Date.now() + (j.expires_in - 120) * 1e3 }); return j.user_id; }
 export async function entra() { if (!pase?.tk || !(Date.now() < pase.fin)) await (pide ||= renueva().finally(() => { pide = null; })); return pase.uid; }
 // las rutas del juego → las de la base: 'data/users/yo/x' → 'usuarios/yo/x'; 'ranking7/yo' → 'ranking/ranking7/yo'
 const ruta = p => /^(nombres|solicitudes)\//.test(p) ? p : p.startsWith('data/users/') ? 'usuarios/' + p.slice(11) : (p.startsWith('fantasmas') ? 'fantasmas/' : 'ranking/') + p;

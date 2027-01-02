@@ -165,3 +165,4 @@ textarea{font:inherit;color:inherit;width:100%;border-radius:6px;border:1.5px so
 .vert.dedos .bt{bottom:calc(max(18px,var(--sb)) + 26px)}.vert.dedos .bt[data-m=mano]{right:max(20px,calc(var(--sr) + 8px));bottom:calc(max(18px,var(--sb)) + 26px + var(--u)*1.42 + 14px);width:calc(var(--u)*.84)!important;height:calc(var(--u)*.84)!important}
 .vert.dedos #delta{left:auto;right:16px;top:calc(max(12px,env(safe-area-inset-top)) + 136px)}.vert.dedos #aviso{left:calc(50vw - 16px);top:166px;transform:translateX(-50%);width:max-content;max-width:60vw;text-align:center}
 .vert #topLis li:has(.acc button:nth-child(3)){flex-wrap:wrap}.vert #topLis .acc:has(button:nth-child(3)){width:100%;justify-content:flex-end}
+#cta{display:grid;gap:8px}#cta[hidden]{display:none}#ayuda h2{margin-top:6px}#ayuda .cab h2{margin:0}
