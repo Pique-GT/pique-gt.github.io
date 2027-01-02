@@ -1,6 +1,6 @@
 // Ranking mundial de la web propia. Hace lo mismo que la base de claude.ai (doc, collection…) pero contra una base Firebase Realtime Database, sin librerías.
 // La clave web de Firebase no es secreta: lo que protege los datos son las reglas (tools/web/reglas.json).
-import { WEB } from './web.js?v=7045fcd2';
+import { WEB } from './web.js?v=585d43e2';
 const CL = 'pique-gt:pase', ID = WEB?.id || 'https://identitytoolkit.googleapis.com/v1', TK = WEB?.tk || 'https://securetoken.googleapis.com/v1';
 export const hay = !!(WEB && WEB.apiKey && WEB.databaseURL);
 const lee = () => { try { return JSON.parse(localStorage.getItem(CL)) || null; } catch { return null; } };

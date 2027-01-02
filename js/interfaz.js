@@ -1,9 +1,9 @@
 // Todo lo que no es 3D. Los nombres que vienen de otros jugadores se escriben siempre con textContent.
-import { COCHES } from './coches-datos.js?v=7045fcd2';
-import { AMBIENTES } from './cielo.js?v=7045fcd2';
-import { WEB } from './web.js?v=7045fcd2';
-import { limpio } from './online.js?v=7045fcd2';
-import { CIUDADES } from './ciudades.js?v=7045fcd2';
+import { COCHES } from './coches-datos.js?v=585d43e2';
+import { AMBIENTES } from './cielo.js?v=585d43e2';
+import { WEB } from './web.js?v=585d43e2';
+import { limpio } from './online.js?v=585d43e2';
+import { CIUDADES } from './ciudades.js?v=585d43e2';
 const $ = s => document.querySelector(s), el = (t, txt, cls) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
 export const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s.toFixed(3).padStart(6, '0')}`; };
 // el nombre y, pegado a él, una foto del coche (tools/web/mini.mjs) y su nombre. El patrocinador (skin) solo va pintado en el coche

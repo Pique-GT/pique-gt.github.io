@@ -1,24 +1,24 @@
-import { turno } from './lotes.js?v=7045fcd2';
-import { THREE, U, LIGERO, SUBE } from './base.js?v=7045fcd2';
-import { SombraCoche, SombraCiudad } from './sombras.js?v=7045fcd2';
-import { Escaparate } from './escaparate.js?v=7045fcd2';
-import { GLTFLoader } from './lib/gltf.js?v=7045fcd2';
-import { MeshoptDecoder } from './lib/meshopt.js?v=7045fcd2';
-import { COCHES, ORDEN } from './coches-datos.js?v=7045fcd2';
-import { Pista, Coche, Piloto, Ayuda, DT, angulo } from './fisica.js?v=7045fcd2';
-import { setAniso } from './texturas.js?v=7045fcd2';
-import { Cielo, AMBIENTES } from './cielo.js?v=7045fcd2';
-import { Post } from './post.js?v=7045fcd2';
-import { Mundo, materiales } from './mundo.js?v=7045fcd2';
-import { relieve } from './monumental.js?v=7045fcd2';
-import { Espejo } from './agua.js?v=7045fcd2';
-import { Vehiculo, UV } from './vehiculo.js?v=7045fcd2';
-import { Particulas, Goma } from './particulas.js?v=7045fcd2';
-import { Audio, prepara, hazArranque } from './audio.js?v=7045fcd2';
-import { Marcas } from './online.js?v=7045fcd2';
-import { UI, fmt, medallas } from './interfaz.js?v=7045fcd2'; import { INCLINA } from './inclina.js?v=7045fcd2';
-import { CIUDADES } from './ciudades.js?v=7045fcd2';
-import { WEB } from './web.js?v=7045fcd2';
+import { turno } from './lotes.js?v=585d43e2';
+import { THREE, U, LIGERO, SUBE } from './base.js?v=585d43e2';
+import { SombraCoche, SombraCiudad } from './sombras.js?v=585d43e2';
+import { Escaparate } from './escaparate.js?v=585d43e2';
+import { GLTFLoader } from './lib/gltf.js?v=585d43e2';
+import { MeshoptDecoder } from './lib/meshopt.js?v=585d43e2';
+import { COCHES, ORDEN } from './coches-datos.js?v=585d43e2';
+import { Pista, Coche, Piloto, Ayuda, DT, angulo } from './fisica.js?v=585d43e2';
+import { setAniso } from './texturas.js?v=585d43e2';
+import { Cielo, AMBIENTES } from './cielo.js?v=585d43e2';
+import { Post } from './post.js?v=585d43e2';
+import { Mundo, materiales } from './mundo.js?v=585d43e2';
+import { relieve } from './monumental.js?v=585d43e2';
+import { Espejo } from './agua.js?v=585d43e2';
+import { Vehiculo, UV } from './vehiculo.js?v=585d43e2';
+import { Particulas, Goma } from './particulas.js?v=585d43e2';
+import { Audio, prepara, hazArranque } from './audio.js?v=585d43e2';
+import { Marcas } from './online.js?v=585d43e2';
+import { UI, fmt, medallas } from './interfaz.js?v=585d43e2'; import { INCLINA } from './inclina.js?v=585d43e2';
+import { CIUDADES } from './ciudades.js?v=585d43e2';
+import { WEB } from './web.js?v=585d43e2';
 
 const Q = new URLSearchParams(location.search), $ = s => document.querySelector(s), V3 = THREE.Vector3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const tactil = matchMedia('(pointer: coarse)').matches, calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,7 +56,7 @@ async function guardado(f, prog) { // de lo guardado en el aparato o, si no est�
 async function limpia() { const c = await cajon(); if (!c) return; const v = new Set(Object.values(FI).map(f => new URL(f[0] + '?h=' + f[2], location.href).href)); for (const q of await c.keys()) if (!v.has(q.url)) c.delete(q); }
 async function trae(url, tipo, peso, prog) {
   const f = ficha(url); if (f) try {
-    if (!f[0].endsWith('.avif') || await puedeAvif()) { const b = await guardado(f, prog); if (!f[0].endsWith('.bin')) return b.buffer; if (!GZ) { const { gunzipSync } = await import('./lib/fflate.js?v=7045fcd2'), u = gunzipSync(b); return tipo === 'json' ? JSON.parse(new TextDecoder().decode(u)) : u.buffer; } /* iPhone sin actualizar: antes bajaba la versión pesada */ const d = new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))); return tipo === 'json' ? await d.json() : await d.arrayBuffer(); }
+    if (!f[0].endsWith('.avif') || await puedeAvif()) { const b = await guardado(f, prog); if (!f[0].endsWith('.bin')) return b.buffer; if (!GZ) { const { gunzipSync } = await import('./lib/fflate.js?v=585d43e2'), u = gunzipSync(b); return tipo === 'json' ? JSON.parse(new TextDecoder().decode(u)) : u.buffer; } /* iPhone sin actualizar: antes bajaba la versión pesada */ const d = new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))); return tipo === 'json' ? await d.json() : await d.arrayBuffer(); }
   } catch (e) { console.warn('copia ligera', url, e); }
   const b = await octetos(url, prog); return tipo === 'png' ? b.buffer : abre(JSON.parse(new TextDecoder().decode(b)), tipo);
 }
@@ -152,7 +152,9 @@ function mideMenu() { // una vez por aparato; no llega a verse
 function vigilaMenu(dt) { if (tactil || J.fase !== 'menu' || document.hidden || !B.fina || Q.has('fijo') || dt > .5) return; ME.t += dt; if (++ME.k < 8) ME.t = 0; else if (ME.t > 1) { const f = (ME.k - 7) / ME.t; ME.t = ME.k = 0; if (f < Math.min(55, (RT.pant || 60) * .9)) { if (++ME.mal > 1 && ME.n > 0) { ME.mal = 0; ponMen(ME.n - 1); M.ajuste('menuN', ME.n); } } else ME.mal = 0; } }
 ME.mal = 0;
 function fina(si) { if (!!B.fina === si || Q.has('sinfina')) return; B.fina = si; const e = B.antes; if (si) { B.antes = { cal: { ...cal }, escala }; Object.assign(cal, tactil ? { dpr: 2.25, px: cal.px, refl: Math.max(cal.refl, .45), cubo: CB.cubo, ao: CB.ao } : deMenu()); escala = 1; if (!tactil) D.f = 1; } else { Object.assign(cal, { ss: 0 }, e.cal); escala = e.escala; if (!cal.cubo) UV.uCuboOn.value = 0; } tam(); if (B.lona) B.lona.m.visible = si; }
-function ponMenu() { const q = K.fotos[J.idc], s = B.sm || q.s, c = J.c; c.reset(s, 0, B.dm ?? (q.d || 0), 0); { const [mx, my] = q.m, a = B.sm ? c.h + .6 : Math.atan2(c.x - mx, c.z + my) + (q.g || 0) / 57.3; B.a0 = a; c.h = J.ph = a + (q.h ?? -38) / 57.3; J.px = c.x; J.pz = c.z; J.py = c.y; B.or = 0; } if (!B.lona || B.lona.m.parent !== esc) B.lona = new Escaparate(esc); B.lona.coloca(c); B.lona.m.visible = !!B.fina; if (B.fv) B.fv.g.visible = false; B.corte = true; B.barra = calma ? 9 : -4.5; }
+// de pie: el sitio de la calle, lo más cerca posible del de siempre, desde el que la cámara puede alejarse DV metros sin salirse. Así todos los coches salen a la misma distancia, también los que se añadan
+const DV = 11.5; function hueco(c, q) { const v = { x: 0, y: 0, z: 0 }; let b = null; for (let k = 0; k < 25; k++) { const d = (q.d || 0) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * .4; c.reset(q.s, 0, d, 0); if (d > c.p.wl - 2.9 || d < 2.9 - c.p.wr) continue; const a = Math.atan2(c.x - q.m[0], c.z + q.m[1]) + (q.g || 0) / 57.3; let n = DV; for (const g of [-.16, 0, .16]) { v.x = c.x + Math.sin(a + g) * DV; v.y = c.y; v.z = c.z + Math.cos(a + g) * DV; limita(v); n = Math.min(n, Math.hypot(v.x - c.x, v.z - c.z)); } if (!b || n > b.n + .25) b = { d, n }; } B.hue = b; return b ? b.d : q.d || 0; }
+function ponMenu() { const q = K.fotos[J.idc], s = B.sm || q.s, c = J.c; B.apm = J.an < 1; c.reset(s, 0, B.dm ?? (B.apm && !B.sm ? hueco(c, q) : q.d || 0), 0); { const [mx, my] = q.m, a = B.sm ? c.h + .6 : Math.atan2(c.x - mx, c.z + my) + (q.g || 0) / 57.3; B.a0 = a; c.h = J.ph = a + (q.h ?? -38) / 57.3; J.px = c.x; J.pz = c.z; J.py = c.y; B.or = 0; } if (!B.lona || B.lona.m.parent !== esc) B.lona = new Escaparate(esc); B.lona.coloca(c); B.lona.m.visible = !!B.fina; if (B.fv) B.fv.g.visible = false; B.corte = true; B.barra = calma ? 9 : -4.5; }
 function acaba(t) { cuenta('meta'); J.fase = 'fin'; J.tf = t; J.rec.push(Math.round(J.c.x * 20), Math.round(J.c.z * 20), Math.round(angulo(J.c.h) * 500)); const v = { coche: J.idc, t: +t.toFixed(3), sec: [J.sec[0], J.sec[1] - J.sec[0], t - J.sec[1]].map(x => +x.toFixed(3)), g: J.rec }, antes = M.mejor?.t; const rec = M.guarda(v); J.v0 = v; B.pil = new Piloto(pista, linea, .7); B.tfin = 0; B.quieto = 0; ui.fin(J, v, rec, antes); if (rec) for (let k = 0; k < 160; k++) { const q = pista.punto(J.c.p.s + 12 + Math.random() * 30, (Math.random() - .5) * 11), C = [[.9, .08, .1], [.98, .75, .05], [.95, .95, .92]][k % 3]; part.emite('confeti', q.x, q.y + 4 + Math.random() * 6, q.z, (Math.random() - .5) * 3, 0, (Math.random() - .5) * 3, C); part.d[part.i].suelo = q.y + .03; } [659, 784, 988, rec ? 1319 : 784].forEach((f, i) => au.nota(f, .22, .12, i * .09, 'triangle')); }
 function mando() {
   const g = navigator.getGamepads ? [...navigator.getGamepads()].find(x => x && x.connected) : null; let dir = (manos.iz ? 1 : 0) - (manos.de ? 1 : 0), gas = manos.gas ? 1 : 0, fr = manos.fr ? 1 : 0, mano = !!manos.mano, atras = false;
@@ -173,7 +175,7 @@ function calle(f) { const s = J.c.p.s; let n = ''; for (const [a, b] of pista.no
 // ---------- cámara
 const P = new V3(), T = new V3(), O = { p: new V3(), t: new V3() };
 function camara(dt, x, y, z, h) {
-  const c = J.c; if (J.fase === 'menu' || J.fase === 'carga') { B.or ??= 0; B.va = calma ? 0 : (B.corte ? 0 : B.va || 0) + dt; /* la cámara se mece despacio delante del monumento; arrastrando se le da la vuelta al coche */ const ap = J.an < 1, q = K.fotos[J.idc], D = ap ? 11.5 : q.D || 6.9, a = (B.a0 ?? h) + B.or + Math.sin(B.va * .23) * .16, la = Math.cos(B.or) * 4; P.set(x + Math.sin(a) * D, y + .80 + Math.sin(B.va * .17) * .10 + Math.abs(Math.sin(B.or * .5)) * .5, z + Math.cos(a) * D); T.set(x - Math.sin(a) * la, y + (ap ? 1.1 : .85 + .12 * la), z - Math.cos(a) * la); limita(P); cam.fov = ap ? 56 : q.fo || 41; }
+  const c = J.c; if (J.fase === 'menu' || J.fase === 'carga') { B.or ??= 0; B.va = calma ? 0 : (B.corte ? 0 : B.va || 0) + dt; /* la cámara se mece despacio delante del monumento; arrastrando se le da la vuelta al coche */ const ap = J.an < 1, q = K.fotos[J.idc], D = ap ? 11.5 : q.D || 6.9, a = (B.a0 ?? h) + B.or + Math.sin(B.va * .23) * .16, la = Math.cos(B.or) * 4; P.set(x + Math.sin(a) * D, y + .80 + Math.sin(B.va * .17) * .10 + Math.abs(Math.sin(B.or * .5)) * .5, z + Math.cos(a) * D); T.set(x - Math.sin(a) * la, y + (ap ? 1.1 : .85 + .12 * la), z - Math.cos(a) * la); limita(P); cam.fov = ap ? 2 * Math.atan(.5317 * clamp(DV / Math.hypot(P.x - x, P.z - z), 1, 1.6)) * 57.2958 : q.fo || 41; if (J.fase === 'menu' && B.apm !== ap) ponMenu(); }
   else if (J.fase === 'fin') { B.tfin += dt; const a = h + Math.PI * .82 + B.tfin * .32; P.set(x + Math.sin(a) * 6.4, y + 1.5 + Math.sin(B.tfin * .3) * .5, z + Math.cos(a) * 6.4); T.set(x, y + .6, z); limita(P); cam.fov = J.an < 1 ? 66 : 48; }
   else {
     const su = (k, v, w) => (B[k] = B.corte || B[k] == null ? v : B[k] + (v - B[k]) * (1 - Math.exp(-dt * w))), V = su('cV', clamp(c.u / 72, 0, 1.1), 6), cax = su('cax', c.ax, 4), cer = J.cam === 1, cap = J.cam === 2, vy = Math.atan2(Math.sin(c.h) * c.u + Math.cos(c.h) * c.v, Math.cos(c.h) * c.u - Math.sin(c.h) * c.v), des = su('des', c.u > 4 ? clamp(angulo(vy - h), -.55, .55) * (J.cam === 0 ? .88 : lerp(.62, .90, c.tierra || 0)) : 0, 7), rr = su('crr', clamp(c.r, -1.4, 1.4), 5), ob = h + des + rr * .05; B.hc = B.corte ? ob : B.hc + angulo(ob - B.hc) * (1 - Math.exp(-dt * 7.5)); const a = cap ? h + clamp(des * .35 + rr * .02, -.2, .2) : B.hc, D = cap ? -.78 : (cer ? 4.5 : 6.9) + V * (cer ? .30 : .55) + clamp(cax * .030, -.55, .42), H = cap ? 1.13 : cer ? 1.55 - V * .16 : 3.55 - V * .35; /* deprisa la cámara baja y se abre: el suelo pasa más cerca */ const S = Math.sin(cap ? h : a), C = Math.cos(cap ? h : a), pe = su('cpe', c.p.pend || 0, 5);
@@ -334,5 +336,5 @@ for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) zt.addEven
 { let px = null; const l = $('#lienzo'); l.addEventListener('pointerdown', e => { if (J.fase === 'menu') { px = e.clientX; B.ar = 1; l.setPointerCapture(e.pointerId); } }); l.addEventListener('pointermove', e => { if (px !== null) { B.or -= (e.clientX - px) * .008; px = e.clientX; } }); for (const n of ['pointerup', 'pointercancel']) l.addEventListener(n, () => { px = null; B.ar = 0; }); }
 if (tactil) B.tac = true; postura(); INCLINA.prepara(() => girado);
 Object.assign(ui, { alPant: v => { M.ajuste('pant', v); dedos.clear(); toca(); postura(); }, alCorrer: corre, alCoche: d => { eligeCoche(ORDEN[(ORDEN.indexOf(J.idc) + d + 3) % 3]); ui.menu(J); au.arranca(J.f).catch(() => 0); }, alAmb: a => { ambiente(a); ui.menu(J); }, alAyuda: v => { J.ayu = v; M.ajuste('asist', v); postura(); ui.ayudas(J); }, alFps: v => verFps(v), fps: () => FP.on, grafica: () => { if (tactil) return ''; const g = r.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'), t = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''), n = (t.match(/ANGLE \([^,]*, ([^,(]*(?:\([^)]*\))?[^,(]*)/)?.[1] || t).replace(/Direct3D.*|ANGLE Metal Renderer: |\(R\)|\(TM\)|\(0x.*/g, '').trim().slice(0, 60); return !n ? '' : /swiftshader|basic render|llvmpipe|software/i.test(t) ? 'Tu navegador está dibujando sin la tarjeta gráfica y por eso va lento. Activa la aceleración por hardware en sus ajustes.' : `Gráfica en uso: ${n}.` + (/intel|uhd|iris|radeon graphics|radeon\(tm\) graphics|vega/i.test(t) && !/arc/i.test(t) ? ' Es la integrada. Si tu ordenador tiene otra más potente, en Windows: Configuración, Pantalla, Gráficos, elige tu navegador y ponlo en Alto rendimiento.' : ''); }, alFpsq: eligeFps, alSens: v => { M.ajuste('sens', v); B.sens = v; }, sens: () => clamp(+M.ajuste('sens') || 1, .6, 1.5), sinc: () => clamp(+M.ajuste('sinc') || 1, .5, 2), alSinc: v => { M.ajuste('sinc', v); B.sinc = v; }, girar: () => !tactil || !INCLINA.hay ? null : M.ajuste('girar') === 'incl' ? 'incl' : 'bot', alGirar: async v => { if (v === 'bot') { M.ajuste('girar', 'bot'); return 'bot'; } const r = await INCLINA.prueba(); if (r === 'si') M.ajuste('girar', 'incl'); return r; }, fpsq: () => { const p = RT.pant && !RT.cap ? Math.round(RT.pant) : 0, no = f => p && p < f * .93 ? ` (tu pantalla llega a ${p > 50 && p < 63 ? 60 : p})` : ''; return { v: M.ajuste('fpsq') || 0, op: tactil ? [[0, '60 FPS (recomendado)'], [30, '30 FPS, gasta menos batería'], [120, '120 FPS' + no(120)]] : [[0, 'Máximo (recomendado)'], [30, '30 FPS'], [60, '60 FPS'], [120, '120 FPS' + no(120)]] }; }, alRetar: v => { B.riv = null; J.rival = v; M.ajuste('rival', v); corre(); }, alRival: v => { J.rival = v; M.ajuste('rival', v); }, alPausa: pausa, alMenu: menu, alCam: camSig, alSon: sonido, alCirc: v => { if (v !== K.id) { M.ajuste('circ', v); MOVIL ? denuevo() : cambia(v); } }, alCal: v => { M.ajuste('cal', v); if (v === cal.id) return; if (v === 'ultra' || cal.id === 'ultra' || J.fase !== 'menu') return location.reload(); ui.fuera(); MOVIL ? denuevo() : cambia(K.id, v); }, cal: cal.id, cals: tactil ? [['alta', 'Máxima'], ['media', 'Media'], ['baja', 'Baja']] : [['ultra', 'Ultra'], ['alta', 'Alta'], ['media', 'Media'], ['baja', 'Baja']] });
-{ const b = document.querySelector('#medir'), x = document.querySelector('#medirTx'); if (b) b.addEventListener('click', async () => { if (J.fase !== 'menu') return; const { prueba } = await import('./prueba.js?v=7045fcd2'); document.querySelector('#ayuda').hidden = true; const av = document.createElement('div'); av.className = 'midiendo'; document.body.append(av); const di = t => { av.textContent = t; }; di('Midiendo…'); try { await prueba(window.__J, di, o => M.fluidez?.('prueba', o)); x.textContent = 'Medido y guardado. Gracias.'; } catch (e) { x.textContent = 'No se ha podido medir: ' + e.message; } av.remove(); x.hidden = false; escala = 1; tam(); J.sinSombra = 0; r.setAnimationLoop(cuadro); menu(); document.querySelector('#ayuda').hidden = false; }); }
+{ const b = document.querySelector('#medir'), x = document.querySelector('#medirTx'); if (b) b.addEventListener('click', async () => { if (J.fase !== 'menu') return; const { prueba } = await import('./prueba.js?v=585d43e2'); document.querySelector('#ayuda').hidden = true; const av = document.createElement('div'); av.className = 'midiendo'; document.body.append(av); const di = t => { av.textContent = t; }; di('Midiendo…'); try { await prueba(window.__J, di, o => M.fluidez?.('prueba', o)); x.textContent = 'Medido y guardado. Gracias.'; } catch (e) { x.textContent = 'No se ha podido medir: ' + e.message; } av.remove(); x.hidden = false; escala = 1; tam(); J.sinSombra = 0; r.setAnimationLoop(cuadro); menu(); document.querySelector('#ayuda').hidden = false; }); }
 if (vida.c) $('#peli').poster = `data/peli_${K.id}.jpg`; else ui.peli(K.id); /* si la última vez se cerró cargando, sin vídeo: todo para el juego */ carga().catch(e => { console.error(e); ui.error(e); });

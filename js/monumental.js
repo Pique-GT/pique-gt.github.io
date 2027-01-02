@@ -1,5 +1,5 @@
 // Materiales de los monumentos: relieve esculpido (atlas de data/relieve_*.jpg), sillería labrada, cristal con habitación detrás y piedra de molduras.
-import { THREE, sube, pbr as pbr0 } from './base.js?v=7045fcd2';
+import { THREE, sube, pbr as pbr0 } from './base.js?v=585d43e2';
 // los monumentos llevan más contraste y color que el resto: las sombras de la talla se leen desde el coche
 const pbr = (o, x) => pbr0(o, { ...x, frag: (x.frag || '') + 'diffuseColor.rgb=pow(max(diffuseColor.rgb,vec3(0.)),vec3(1.16))*1.10;' });
 const MARCO = 'vec3 nM=inverseTransformDirection(normalize(vNormal),viewMatrix);vec2 tM=vec2(-nM.z,nM.x)/max(length(nM.xz),1e-3);float hM=dot(vW.xz,tM);'; // eje horizontal de cada pared, en metros
