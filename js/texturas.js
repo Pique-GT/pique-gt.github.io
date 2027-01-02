@@ -1,5 +1,5 @@
 // Texturas PBR 100 % procedurales: color + normal (Sobel sobre altura) + rugosidad/AO + emisión nocturna.
-import { THREE, azar, sube, vacia } from './base.js?v=aedf12f4';
+import { THREE, azar, sube, vacia } from './base.js?v=65833866';
 const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 let ANI = 8;
 export const setAniso = a => ANI = a;

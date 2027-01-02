@@ -1,6 +1,6 @@
 // Posproceso HDR propio: SSAO + luz volumétrica (marcha por el mapa de sombras) + niebla + bloom + motion blur + corrección de color.
-import { THREE, U } from './base.js?v=aedf12f4';
-import { CIELO_GLSL } from './cielo.js?v=aedf12f4';
+import { THREE, U } from './base.js?v=65833866';
+import { CIELO_GLSL } from './cielo.js?v=65833866';
 const VS = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 // Resolución en marcha: se dibuja en una esquina de los lienzos (fracción `esc`) y todo lo demás lee solo esa parte. Cambiarla no reserva memoria ni da tirones.
 const T2 = 'uniform vec4 uF;vec4 T2(sampler2D t,vec2 u){return texture2D(t,clamp(u,vec2(0.),uF.zw)*uF.xy);}\n';
